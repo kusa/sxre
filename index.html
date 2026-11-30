@@ -7,6 +7,27 @@
 <meta name="description" content="SXS – underground rap. Mix it up and watch the video.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2730%27 fill=%27%23111%27/%3E%3Ccircle cx=%2732%27 cy=%2736%27 r=%2716%27 fill=%27%237b1fe0%27/%3E%3C/svg%3E">
 <meta name="theme-color" content="#060508">
+<!-- import map must come before any module preload -->
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<!-- fetch all of three.js at once instead of discovering the imports one wave at a time -->
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/EffectComposer.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/RenderPass.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/UnrealBloomPass.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/OutputPass.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/Pass.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/ShaderPass.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/postprocessing/MaskPass.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/CopyShader.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/OutputShader.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/shaders/LuminosityHighPassShader.js" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Sedgwick+Ave+Display&family=Grenze+Gotisch:wght@700;900&display=swap" rel="stylesheet">
@@ -85,8 +106,9 @@
   /* Logo face: Rakeva (licensed, drop the files into /fonts). Until then a free blackletter stands in. */
   @font-face {
     font-family: 'Rakeva';
-    src: local('Rakeva'), local('Rakeva Regular'), local('Rakeva-Regular'),
-         url('fonts/Rakeva.woff2') format('woff2'), url('fonts/Rakeva.otf') format('opentype'), url('fonts/Rakeva.ttf') format('truetype');
+    /* Once the licensed file is in fonts/, add:  , url('fonts/Rakeva.woff2') format('woff2')
+       (left out until then so the page doesn't waste requests on files that aren't there) */
+    src: local('Rakeva'), local('Rakeva Regular'), local('Rakeva-Regular');
     font-weight: 100 900;   /* single-weight face: never fake-bold it */
     font-display: swap;
   }
@@ -348,14 +370,14 @@
         if (!ready) { clearInterval(timer); line.textContent = SXS.t('loaderSlow'); }
       }, 25000);
       (function tick() {
-        p += ((ready ? 1 : .9) - p) * (ready ? .14 : .012);
+        p += ((ready ? 1 : .9) - p) * (ready ? .3 : .02);
         liquid.setAttribute('transform', `translate(0 ${140 - p * 120})`);
         const k = Math.min(1, Math.max(0, (p - .35) / .4));                 // Sprite first, then it turns purple
         wave.setAttribute('fill', `rgb(${green.map((g, j) => Math.round(g + (purple[j] - g) * k))})`);
         if (ready && p > .985) {
           clearInterval(timer); clearTimeout(slow);
           line.textContent = SXS.t('loaderDone'); line.classList.remove('swap'); void line.offsetWidth; line.classList.add('swap');
-          setTimeout(() => { loader.classList.add('done'); document.body.classList.add('ready'); preloadVideo(); }, 450);
+          setTimeout(() => { loader.classList.add('done'); document.body.classList.add('ready'); preloadVideo(); }, 220);
           setTimeout(() => loader.remove(), 1200);
           return;
         }
@@ -364,7 +386,7 @@
       // Warm the browser cache with the clip while people mix, so video.html starts instantly.
       // Starts only after the 3D scene is up so it never competes with it. Nothing is played here.
       function preloadVideo() {
-        const url = 'sxre.mp4';
+        const url = 'sxrev2.mp4';   // keep in sync with the src in video.html
         const save = navigator.connection && navigator.connection.saveData;
         if (save || window.__sxsPreloaded) return;
         window.__sxsPreloaded = true;
@@ -376,7 +398,7 @@
           fetch(url, { cache: 'force-cache' }).then(r => r.blob()).catch(() => {});   // Safari: lands in the HTTP cache
         }
       }
-      window.sxsLoaded = () => setTimeout(() => { ready = true; }, Math.max(0, 1600 - (performance.now() - t0)));
+      window.sxsLoaded = () => setTimeout(() => { ready = true; }, Math.max(0, 700 - (performance.now() - t0)));
     })();
   </script>
 
@@ -399,12 +421,7 @@
 
   <div class="fallback"><p data-i18n="fallback"></p></div>
 
-<script type="importmap">
-{ "imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-} }
-</script>
+
 <script type="module">
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -642,12 +659,16 @@ try {
 }
 
 if (renderer) {
-  await document.fonts.load('100px "Sedgwick Ave Display"').catch(() => {});
-  await document.fonts.load('900 100px "Grenze Gotisch"').catch(() => {});
-  await document.fonts.load('800 100px "Bricolage Grotesque"').catch(() => {});
+  // fonts are needed for the wall tags / labels, but a slow font CDN must never hold the scene hostage
+  await Promise.race([
+    Promise.all(['100px "Sedgwick Ave Display"', '900 100px "Grenze Gotisch"', '800 100px "Bricolage Grotesque"']
+      .map(f => document.fonts.load(f).catch(() => {}))),
+    new Promise(r => setTimeout(r, 1200))
+  ]);
   api = buildScene(renderer);
   hint(HINTS.start);
-  // let the scene draw a couple of frames (shader compile) before the loader lifts
+  // compile shaders off the main thread where the GPU driver allows it, then lift the loader
+  await Promise.race([api.warm(), new Promise(r => setTimeout(r, 2500))]).catch(() => {});
   requestAnimationFrame(() => requestAnimationFrame(() => window.sxsLoaded && window.sxsLoaded()));
 }
 
@@ -657,7 +678,9 @@ function buildScene(renderer) {
   const ease = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
   const smooth = THREE.MathUtils.smoothstep;
 
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  // phones: 1.5x is visually the same with bloom + glass on top, and much lighter on the GPU
+  const LOW = matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 700;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, LOW ? 1.5 : 2));
   renderer.setSize(innerWidth, innerHeight);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = .95;
@@ -774,12 +797,14 @@ function buildScene(renderer) {
       st.addColorStop(0, 'rgba(40,30,15,.55)'); st.addColorStop(.7, 'rgba(25,18,10,.25)'); st.addColorStop(1, 'rgba(0,0,0,0)');
       g.fillStyle = st; g.fillRect(x - r, y - r, r * 2, r * 2 + 260);
     }
-    // grime noise
-    for (let i = 0; i < 40000; i++) {
-      const v = Math.random() > .5 ? 255 : 0;
-      g.fillStyle = `rgba(${v},${v},${v},${Math.random() * .05})`;
-      g.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+    // grime noise: one 256px tile written as raw pixels, then tiled (fast even on phones)
+    const nc = document.createElement('canvas'); nc.width = nc.height = 256;
+    const nx = nc.getContext('2d'), id = nx.createImageData(256, 256);
+    for (let i = 0; i < id.data.length; i += 4) {
+      if (Math.random() < .3) { const v = Math.random() > .5 ? 255 : 0; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = Math.random() * 14; }
     }
+    nx.putImageData(id, 0, 0);
+    g.fillStyle = g.createPattern(nc, 'repeat'); g.fillRect(0, 0, w, h);
     // cracks
     g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 2;
     for (let c = 0; c < 9; c++) {
@@ -1568,6 +1593,7 @@ function buildScene(renderer) {
 
   const api = {
     layout,
+    warm: () => (renderer.compileAsync ? renderer.compileAsync(scene, camera) : Promise.resolve()),
     async pourSprite() {
       haloGoal.on = 0; shot = 'sprite';
       await pourFrom(bottle, { sign: -1, mouth: new THREE.Vector3(-.28, 2.2, 0), angle: 1.82, srcTo: .06, color: COL.sprite });

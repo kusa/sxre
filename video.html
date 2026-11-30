@@ -48,8 +48,8 @@
 <style>
   @font-face {
     font-family: 'Rakeva';
-    src: local('Rakeva'), local('Rakeva Regular'), local('Rakeva-Regular'),
-         url('fonts/Rakeva.woff2') format('woff2'), url('fonts/Rakeva.otf') format('opentype'), url('fonts/Rakeva.ttf') format('truetype');
+    /* Once the licensed file is in fonts/, add:  , url('fonts/Rakeva.woff2') format('woff2') */
+    src: local('Rakeva'), local('Rakeva Regular'), local('Rakeva-Regular');
     font-weight: 100 900;
     font-display: swap;
   }
@@ -180,7 +180,7 @@
 </head>
 <body>
   <!-- no autoplay attribute: playback starts from script once the fog clears -->
-  <video id="clip" src="sxre.mp4" playsinline preload="auto"></video>
+  <video id="clip" src="sxrev2.mp4" playsinline preload="auto"></video>
   <div class="fog" aria-hidden="true"></div>
   <div class="crack" id="crack" aria-hidden="true"></div>
 
