@@ -1,23 +1,104 @@
 <!doctype html>
-<html lang="cs">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SXRE</title>
-<meta name="description" content="SXRE – underground rap. Namíchej si to a pusť si video.">
-<meta name="theme-color" content="#14081f">
+<title>SXS</title>
+<meta name="description" content="SXS – underground rap. Mix it up and watch the video.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2730%27 fill=%27%23111%27/%3E%3Ccircle cx=%2732%27 cy=%2736%27 r=%2716%27 fill=%27%237b1fe0%27/%3E%3C/svg%3E">
+<meta name="theme-color" content="#060508">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Sedgwick+Ave+Display&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Sedgwick+Ave+Display&family=Grenze+Gotisch:wght@700;900&display=swap" rel="stylesheet">
+<script>
+  /* ============ Language (CZ / EN) – all page copy lives here ============ */
+  window.SXS = (() => {
+    const dict = {
+      cs: {
+        title: 'SXS', desc: 'SXS – underground rap. Namíchej si to a pusť si video.',
+        loaderLines: [
+          'Ladím beat na 808…', 'Leštím řetěz…', 'Počítám prachy. Dvakrát.', 'Hledám zapalovač…',
+          'Rozmotávám řetěz…', 'Utírám stůl. Jako fakt ne.', 'Sypu drobky na stůl…', 'Píšu mámě, že přijdu pozdě…',
+          'Nahrávám flow…', 'Dávám tomu ještě jeden take…', 'Vyklepávám popelník… ne, nechám to tak.',
+          'Zatloukám okna…', 'Kontroluju, kdo zvoní…', 'Šroubuju žárovku…'
+        ],
+        loaderFirst: 'Chladím Sprite…', loaderDone: 'Hotovo. Nalej si.', loaderSlow: 'Internet si dává pauzu. Zkus stránku obnovit.',
+        step1: 'Nalij Sprite', step2: 'Přilij fialovou',
+        loading: 'Načítám scénu…',
+        start: 'Klikni na lahev Spritu a nalij ho do prázdné sklenice.',
+        spritePouring: 'Sprite teče…',
+        next: 'Teď klikni na lahvičku s fialovou a přilij ji.',
+        leanPouring: 'Fialová teče…',
+        wrongOrder: 'Nejdřív Sprite. Fialová přijde na řadu až potom.',
+        emptyGlass: 'Do téhle sklenice se nalévá. Začni lahví Spritu.',
+        spriteDone: 'Sprite už je uvnitř. Teď přilij fialovou.',
+        done: 'Namícháno. Pouštím video…',
+        fallback: 'Tvůj prohlížeč neumí WebGL, takže míchání proběhne bez 3D. Použij tlačítka dole.',
+        sceneAria: '3D scéna: lahev Spritu, prázdná sklenice a lahvička s fialovou tekutinou na stole',
+        langLabel: 'Jazyk'
+      },
+      en: {
+        title: 'SXS', desc: 'SXS – underground rap. Mix it up and watch the video.',
+        loaderLines: [
+          'Tuning the 808…', 'Polishing the chain…', 'Counting the cash. Twice.', 'Looking for a lighter…',
+          'Untangling the chain…', 'Wiping the table. Not really.', 'Dropping crumbs on the table…', 'Texting mom I’ll be late…',
+          'Loading the flow…', 'One more take…', 'Emptying the ashtray… nah, leave it.',
+          'Boarding up the windows…', 'Checking who’s at the door…', 'Screwing in the light bulb…'
+        ],
+        loaderFirst: 'Chilling the Sprite…', loaderDone: 'Done. Pour one up.', loaderSlow: 'The internet is taking a break. Try reloading.',
+        step1: 'Pour the Sprite', step2: 'Add the purple',
+        loading: 'Loading the scene…',
+        start: 'Tap the Sprite bottle and pour it into the empty glass.',
+        spritePouring: 'Sprite’s pouring…',
+        next: 'Now tap the purple bottle and add it.',
+        leanPouring: 'Purple’s pouring…',
+        wrongOrder: 'Sprite first. The purple comes after.',
+        emptyGlass: 'This one’s for pouring into. Start with the Sprite bottle.',
+        spriteDone: 'Sprite’s already in. Now add the purple.',
+        done: 'Mixed. Rolling the video…',
+        fallback: 'Your browser can’t run WebGL, so you’ll mix without 3D. Use the buttons below.',
+        sceneAria: '3D scene: a Sprite bottle, an empty glass and a small bottle of purple liquid on a table',
+        langLabel: 'Language'
+      }
+    };
+    const saved = localStorage.getItem('sxs-lang');
+    const S = {
+      lang: saved || 'en',   // English by default; CZ only when the visitor switches
+      listeners: [],
+      t(k) { return dict[S.lang][k] ?? dict.cs[k]; },
+      apply() {
+        document.documentElement.lang = S.lang;
+        document.title = S.t('title');
+        document.querySelector('meta[name=description]')?.setAttribute('content', S.t('desc'));
+        document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = S.t(el.dataset.i18n); });
+        document.querySelectorAll('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', S.t(el.dataset.i18nAria)));
+        document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === S.lang)));
+      },
+      set(l) { S.lang = l; localStorage.setItem('sxs-lang', l); S.apply(); S.listeners.forEach(f => f(l)); }
+    };
+    document.documentElement.lang = S.lang;
+    document.addEventListener('DOMContentLoaded', () => S.apply());
+    return S;
+  })();
+</script>
 <style>
+  /* Logo face: Rakeva (licensed, drop the files into /fonts). Until then a free blackletter stands in. */
+  @font-face {
+    font-family: 'Rakeva';
+    src: local('Rakeva'), local('Rakeva Regular'), local('Rakeva-Regular'),
+         url('fonts/Rakeva.woff2') format('woff2'), url('fonts/Rakeva.otf') format('opentype'), url('fonts/Rakeva.ttf') format('truetype');
+    font-weight: 100 900;   /* single-weight face: never fake-bold it */
+    font-display: swap;
+  }
+  @property --lx { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
   :root {
-    --night: #14081f;
-    --ink: #07020c;
+    --night: #060508;
+    --ink: #020103;
     --lean: #7b1fe0;
     --lean-soft: #b88cff;
     --sprite: #43e27b;
-    --chalk: #f4ecff;
-    --muted: #a99cc0;
+    --chalk: #eceef2;
+    --muted: #8f939b;
   }
   * { box-sizing: border-box; }
   html, body {
@@ -29,44 +110,54 @@
   }
   #scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 
-  /* ---------- Spray tag logo ---------- */
+  /* ---------- Chrome / silver logo (follows the pointer like a reflection) ---------- */
   .tag-wrap {
-    position: fixed; top: clamp(14px, 4vh, 44px); left: 0; right: 0;
+    position: fixed; top: clamp(10px, 3vh, 36px); left: 0; right: 0;
     display: flex; justify-content: center; pointer-events: none; z-index: 2;
   }
-  .tag {
-    position: relative; margin: 0;
-    font-family: 'Sedgwick Ave Display', cursive; font-weight: 400;
-    font-size: clamp(76px, 13vw, 172px); line-height: .9; letter-spacing: .02em;
-    color: var(--chalk);
-    transform: rotate(-5deg);
-    text-shadow:
-      2px 2px 0 var(--ink), -2px -2px 0 var(--ink), 2px -2px 0 var(--ink), -2px 2px 0 var(--ink),
-      7px 7px 0 var(--sprite),
-      0 0 38px rgba(155, 77, 255, .9);
-    animation: spray .9s cubic-bezier(.2, .8, .2, 1) both;
+  .chrome {
+    position: relative; display: inline-block;
+    font-family: 'Rakeva', 'Grenze Gotisch', 'Old English Text MT', serif; font-weight: 900;
+    background: linear-gradient(100deg,
+      #2f3237 0%, #7d838c 10%, #eef1f5 19%, #9aa1aa 27%, #4a4e55 38%,
+      #cfd4da 49%, #ffffff 54%, #8b9199 62%, #3b3e44 75%, #c4c9cf 88%, #575b62 100%);
+    background-size: 280% 100%;
+    background-position: var(--lx) 50%;
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent; -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .4)) drop-shadow(0 3px 0 #000) drop-shadow(0 16px 30px rgba(0, 0, 0, .9));
+    transition: --lx .5s cubic-bezier(.2, .8, .2, 1);
   }
-  .tag::before {
-    content: ""; position: absolute; inset: -30% -18%; z-index: -1;
-    background: radial-gradient(closest-side, rgba(123, 31, 224, .55), transparent 72%);
-    filter: blur(20px);
+  /* travelling glint on top of the chrome */
+  .chrome::after {
+    content: attr(data-text); position: absolute; inset: 0;
+    background: linear-gradient(100deg, transparent 42%, rgba(255, 255, 255, .95) 50%, transparent 58%);
+    background-size: 320% 100%; background-position: 160% 0;
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent; -webkit-text-fill-color: transparent;
+    animation: glint 6s 1.2s ease-in-out infinite;
+    pointer-events: none;
   }
-  .drip {
-    position: absolute; top: 74%; left: var(--x);
-    width: var(--w, 6px); height: var(--h);
-    background: var(--chalk); border-radius: 3px 3px 5px 5px;
-    box-shadow: 2px 2px 0 var(--ink);
-    transform-origin: top; transform: scaleY(0);
-    animation: drip 2.8s var(--d) cubic-bezier(.25, .7, .2, 1) forwards;
+  @keyframes glint { 0%, 70% { background-position: 160% 0; } 100% { background-position: -60% 0; } }
+  .logo {
+    margin: 0; font-size: clamp(84px, 13vw, 176px); line-height: 1.05; letter-spacing: .03em;
+    animation: polish 1.1s cubic-bezier(.2, .8, .2, 1) both;
   }
-  .drip::after {
-    content: ""; position: absolute; bottom: -4px; left: 50%;
-    width: calc(var(--w, 6px) + 4px); aspect-ratio: 1; transform: translateX(-50%);
-    border-radius: 50%; background: inherit;
+  @keyframes polish { from { opacity: 0; transform: translateY(-14px) scale(1.04); filter: blur(12px); } }
+
+  /* ---------- Language switch ---------- */
+  .lang {
+    position: fixed; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); z-index: 30;
+    display: flex; gap: 2px; padding: 3px; border-radius: 999px;
+    background: rgba(10, 9, 12, .7); border: 1px solid rgba(200, 205, 212, .25);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   }
-  .drip.g { background: var(--sprite); box-shadow: none; }
-  @keyframes spray { from { opacity: 0; filter: blur(14px); transform: rotate(-5deg) scale(1.08); } }
-  @keyframes drip { to { transform: scaleY(1); } }
+  .lang button {
+    font: 700 12px/1 'Bricolage Grotesque', sans-serif; letter-spacing: .06em;
+    color: #9a9fa8; background: none; border: 0; padding: 7px 10px; border-radius: 999px; cursor: pointer;
+  }
+  .lang button[aria-pressed="true"] { color: #0a0a0c; background: linear-gradient(180deg, #f2f4f7, #a8aeb6); }
+  .lang button:focus-visible { outline: 2px solid var(--chalk); outline-offset: 2px; }
 
   /* ---------- HUD ---------- */
   .hud {
@@ -81,7 +172,7 @@
     padding: 10px 18px 10px 10px;
     font: 600 16px/1 'Bricolage Grotesque', sans-serif;
     color: var(--muted);
-    background: rgba(7, 2, 12, .6);
+    background: rgba(6, 6, 8, .72);
     border: 2px solid currentColor; border-radius: 999px;
     backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
     cursor: pointer; transition: color .3s, opacity .3s, transform .15s;
@@ -94,7 +185,7 @@
   .step .n span { color: var(--ink); }
   .step[data-state="active"].sprite { color: var(--sprite); box-shadow: 0 0 24px rgba(67, 226, 123, .35); }
   .step[data-state="active"].lean { color: var(--lean-soft); box-shadow: 0 0 24px rgba(184, 140, 255, .4); }
-  .step[data-state="done"] { color: #6f6584; }
+  .step[data-state="done"] { color: #5d6067; }
   .step[data-state="done"] .label { text-decoration: line-through; text-decoration-thickness: 2px; }
   .step[data-state="locked"] { opacity: .5; }
   .step:focus-visible { outline: 3px solid var(--chalk); outline-offset: 3px; }
@@ -106,21 +197,56 @@
   .hint.warn { color: #ffd76a; animation: nudge .45s; }
   @keyframes nudge { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
 
-  /* ---------- Purple drip wipe to video page ---------- */
-  .wipe { position: fixed; inset: 0; z-index: 10; pointer-events: none; transform: translateY(-115%); }
-  .wipe .fill { position: absolute; inset: 0 0 70px 0; background: linear-gradient(#4a0f99, var(--lean) 60%, #9a52ff); }
-  .wipe svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 72px; }
-  .wipe.go { transform: translateY(0); transition: transform 1.25s cubic-bezier(.65, 0, .3, 1); }
+  /* ---------- Finale: cracked screen, then everything fogs up (continues on video.html) ---------- */
+  .fog {
+    position: fixed; inset: 0; z-index: 9; pointer-events: none; opacity: 0;
+    transition: opacity 1.5s cubic-bezier(.4, 0, .2, 1);
+    background: radial-gradient(ellipse 80% 70% at 50% 50%, rgba(214, 216, 224, .74), rgba(150, 153, 166, .93));
+  }
+  .fog::before, .fog::after {
+    content: ""; position: absolute; inset: -20%;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .92 0 0 0 0 .93 0 0 0 0 .96 0 0 0 1.6 -.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E") center / cover no-repeat;   /* one big sheet: no tile seams */
+    opacity: .75; animation: fogDrift 16s ease-in-out infinite alternate;
+  }
+  .fog::after { opacity: .45; transform: scale(1.4) rotate(180deg); animation-duration: 23s; animation-direction: alternate-reverse; }
+  @keyframes fogDrift { from { transform: translate(-4%, 2%) scale(1.05); } to { transform: translate(5%, -3%) scale(1.15); } }
+  body.fogging .fog { opacity: 1; }
+  #scene { transition: filter 1.5s ease; }
+  body.fogging #scene { filter: blur(18px) saturate(.35) brightness(1.25); }
+  body.fogging .tag-wrap, body.fogging .hud, body.fogging .corner { opacity: 0; transition: opacity .6s; }
+
+  .crack { position: fixed; inset: 0; z-index: 10; pointer-events: none; transition: opacity 1.5s ease; }
+  body.fogging .crack { opacity: .7; }
+  .crack svg { display: block; width: 100%; height: 100%; }
+  .crack path { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: crackDraw .34s var(--d, 0s) cubic-bezier(.1, .9, .2, 1) forwards; }
+  .crack .flash { animation: crackFlash .6s ease-out forwards; }
+  @keyframes crackDraw { to { stroke-dashoffset: 0; } }
+  @keyframes crackFlash { from { opacity: 1; } to { opacity: .35; } }
+
+  /* ---------- top-right: sound + language ---------- */
+  .corner {
+    position: fixed; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); z-index: 30;
+    display: flex; gap: 8px; align-items: center;
+  }
+  .corner .lang { position: static; }
+  .snd {
+    display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; cursor: pointer;
+    color: #c9cdd3; background: rgba(10, 9, 12, .7); border: 1px solid rgba(200, 205, 212, .25);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  }
+  .snd svg { width: 18px; height: 18px; fill: currentColor; }
+  .snd:focus-visible { outline: 2px solid var(--chalk); outline-offset: 2px; }
+  .hint.nudge { animation: nudgeGlow 1.2s ease; }
+  @keyframes nudgeGlow { 30% { color: #fff; text-shadow: 0 0 18px rgba(184, 140, 255, .9), 0 1px 10px #000; } }
 
   /* logo sprays on only once the loader is gone */
-  body:not(.ready) .tag, body:not(.ready) .drip { animation-play-state: paused; }
-  body.dropping .tag-wrap, body.dropping .hud { opacity: 0; transition: opacity .4s; }
+  body:not(.ready) .logo, body:not(.ready) .chrome::after { animation-play-state: paused; }
 
   /* ---------- Loader: a cup filling up ---------- */
   .loader {
     position: fixed; inset: 0; z-index: 20;
     display: grid; place-content: center; justify-items: center; gap: 26px; padding: 24px;
-    background: radial-gradient(ellipse at 50% 42%, #2c0d4e 0%, var(--night) 62%, var(--ink) 100%);
+    background: radial-gradient(ellipse 60% 50% at 50% 38%, #1f1810 0%, var(--night) 60%, var(--ink) 100%);
     transition: opacity .6s ease, visibility .6s;
   }
   .loader.done { opacity: 0; visibility: hidden; }
@@ -137,76 +263,16 @@
   .loader-line.swap { animation: lineIn .4s cubic-bezier(.2, .8, .2, 1); }
   @keyframes lineIn { from { opacity: 0; transform: translateY(10px) rotate(-1.5deg); } }
 
-  /* ---------- Release drop: text flies in from the back ---------- */
-  .drop {
-    position: fixed; inset: 0; z-index: 8;
-    display: grid; place-items: center; padding: 24px;
-    perspective: 900px; cursor: pointer;
-    background: radial-gradient(ellipse at 50% 50%, rgba(70, 16, 140, .55) 0%, rgba(7, 2, 12, .93) 72%);
-    opacity: 0; transition: opacity .5s ease;
-  }
-  .drop[hidden] { display: none; }
-  .drop.on { opacity: 1; }
-  .drop-stage {
-    display: grid; justify-items: center; gap: clamp(4px, 1.4vh, 14px);
-    text-align: center; transform-style: preserve-3d;
-  }
-  .fly { margin: 0; opacity: 0; transform: translateZ(-2600px); }
-  .drop.on .fly { animation: flyIn 1s cubic-bezier(.16, 1, .3, 1) forwards; }
-  .drop.on .f1 { animation-delay: .1s; }
-  .drop.on .f2 { animation-delay: .5s; animation-duration: .85s; }
-  .drop.on .f3 { animation-delay: 1.25s; }
-  .drop.on .f4 { animation-delay: 1.65s; }
-  @keyframes flyIn {
-    0%   { opacity: 0; transform: translateZ(-2600px) rotateX(32deg) rotateZ(-10deg); filter: blur(16px); }
-    55%  { opacity: 1; filter: blur(0); }
-    78%  { transform: translateZ(90px) rotateX(-4deg) rotateZ(1deg); }
-    100% { opacity: 1; transform: none; filter: none; }
-  }
-  .drop-kicker { font-size: clamp(20px, 3.2vw, 36px); font-weight: 600; color: var(--lean-soft); }
-  .drop-stage h2 { margin: clamp(10px, 3.5vh, 36px) 0 clamp(4px, 1.5vh, 14px); }
-  .drop-tag {
-    display: inline-block; transform: rotate(-5deg);
-    font-family: 'Sedgwick Ave Display', cursive; font-weight: 400;
-    font-size: clamp(120px, 27vw, 360px); line-height: .82; color: var(--chalk);
-    text-shadow:
-      3px 3px 0 var(--ink), -3px -3px 0 var(--ink), 3px -3px 0 var(--ink), -3px 3px 0 var(--ink),
-      clamp(7px, 1vw, 14px) clamp(7px, 1vw, 14px) 0 var(--sprite),
-      0 0 70px rgba(155, 77, 255, .95);
-  }
-  .drop-title {
-    font-size: clamp(30px, 6.4vw, 84px); font-weight: 800; line-height: 1; letter-spacing: -.015em;
-    color: #fff; text-shadow: 0 0 30px rgba(184, 140, 255, .7);
-  }
-  .drop-line { font-size: clamp(16px, 2vw, 22px); color: var(--muted); }
-  .drop-skip {
-    position: fixed; left: 0; right: 0; bottom: max(22px, 5vh); margin: 0; text-align: center;
-    font-size: 14px; color: var(--muted); opacity: 0;
-  }
-  .drop.on .drop-skip { animation: fadeIn .6s 2.4s forwards; }
-  @keyframes fadeIn { to { opacity: .8; } }
-  @keyframes fadeOnly { from { opacity: 0; transform: none; } to { opacity: 1; transform: none; } }
-  .drop.impact .drop-stage { animation: impact .42s cubic-bezier(.3, .7, .3, 1); }
-  @keyframes impact {
-    0% { transform: scale(1.04); } 20% { transform: translate(-9px, 6px); } 40% { transform: translate(8px, -5px); }
-    60% { transform: translate(-5px, 3px); } 80% { transform: translate(3px, -2px); } 100% { transform: none; }
-  }
-  .drop.impact::after {
-    content: ""; position: fixed; inset: 0; pointer-events: none;
-    background: radial-gradient(circle at 50% 48%, rgba(244, 236, 255, .45), transparent 55%);
-    animation: flash .5s ease-out forwards;
-  }
-  @keyframes flash { from { opacity: 1; } to { opacity: 0; } }
-
   .fallback { position: fixed; inset: 0; display: none; place-items: center; padding: 24px; text-align: center; }
   .no-gl .fallback { display: grid; }
 
   @media (prefers-reduced-motion: reduce) {
     .cup .wave, .cup .bub { animation: none; }
-    .drop.on .fly { animation: fadeOnly .5s forwards; }
-    .drop.impact .drop-stage, .drop.impact::after { animation: none; }
-    .tag, .drip { animation-duration: .01s; animation-delay: 0s; }
-    .wipe.go { transition-duration: .3s; }
+    .logo { animation-duration: .01s; }
+    .chrome::after { animation: none; }
+    .chrome { transition: none; }
+    .fog::before, .fog::after { animation: none; }
+    .crack path { animation-duration: .01s; }
   }
   @media (max-width: 560px) {
     .step { font-size: 15px; padding: 9px 14px 9px 9px; }
@@ -214,8 +280,7 @@
   /* phones in landscape / short windows: give the 3D scene the height */
   @media (max-height: 540px) {
     .tag-wrap { top: 8px; }
-    .tag { font-size: clamp(44px, 14vh, 76px); }
-    .drip { --h: 22px !important; }
+    .logo { font-size: clamp(48px, 15vh, 84px); }
     .hud { gap: 6px; bottom: max(8px, env(safe-area-inset-bottom)); }
     .step { font-size: 14px; padding: 7px 12px 7px 7px; }
     .step .n { width: 20px; height: 20px; font-size: 12px; }
@@ -250,16 +315,23 @@
       <path d="M23 12 H97 L88 140 H32 Z" fill="rgba(255,255,255,.05)" stroke="#f4ecff" stroke-width="3.5" stroke-linejoin="round"/>
       <path d="M30 22 L37 128" stroke="rgba(255,255,255,.35)" stroke-width="3" stroke-linecap="round"/>
     </svg>
-    <p class="loader-line" id="loaderLine">Chladím Sprite…</p>
+    <p class="loader-line" id="loaderLine" data-i18n="loaderFirst"></p>
+  </div>
+
+  <div class="corner">
+    <button class="snd" id="sndBtn" type="button" aria-label="Sound"><svg viewBox="0 0 24 24" id="sndIcon"></svg></button>
+    <nav class="lang" data-i18n-aria="langLabel">
+      <button type="button" data-lang="cs">CZ</button>
+      <button type="button" data-lang="en">EN</button>
+    </nav>
   </div>
   <script>
-    // Loader runs before three.js arrives; the scene calls window.sxreLoaded() once it has drawn.
+    // Loader runs before three.js arrives; the scene calls window.sxsLoaded() once it has drawn.
+    document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => SXS.set(b.dataset.lang)));
+    SXS.apply();
     (() => {
-      const lines = [
-        'Ladím beat na 808…', 'Leštím řetěz…', 'Počítám prachy. Dvakrát.', 'Hledám zapalovač…',
-        'Rozmotávám řetěz…', 'Utírám stůl. Jako fakt ne.', 'Sypu drobky na stůl…', 'Píšu mámě, že přijdu pozdě…',
-        'Nahrávám flow…', 'Dávám tomu ještě jeden take…', 'Vyklepávám popelník… ne, nechám to tak.'
-      ].sort(() => Math.random() - .5);
+      const order = SXS.t('loaderLines').map((_, i) => i).sort(() => Math.random() - .5);
+      const lineAt = n => SXS.t('loaderLines')[order[n]];
       const loader = document.getElementById('loader');
       const line = document.getElementById('loaderLine');
       const liquid = document.getElementById('loaderLiquid');
@@ -268,12 +340,12 @@
       const t0 = performance.now();
       let p = 0, ready = false, i = -1;
       const next = () => {
-        i = (i + 1) % lines.length; line.textContent = lines[i];
+        i = (i + 1) % order.length; line.textContent = lineAt(i);
         line.classList.remove('swap'); void line.offsetWidth; line.classList.add('swap');
       };
       const timer = setInterval(next, 1300);
       const slow = setTimeout(() => {
-        if (!ready) { clearInterval(timer); line.textContent = 'Internet si dává pauzu. Zkus stránku obnovit.'; }
+        if (!ready) { clearInterval(timer); line.textContent = SXS.t('loaderSlow'); }
       }, 25000);
       (function tick() {
         p += ((ready ? 1 : .9) - p) * (ready ? .14 : .012);
@@ -282,55 +354,50 @@
         wave.setAttribute('fill', `rgb(${green.map((g, j) => Math.round(g + (purple[j] - g) * k))})`);
         if (ready && p > .985) {
           clearInterval(timer); clearTimeout(slow);
-          line.textContent = 'Hotovo. Nalej si.'; line.classList.remove('swap'); void line.offsetWidth; line.classList.add('swap');
-          setTimeout(() => { loader.classList.add('done'); document.body.classList.add('ready'); }, 450);
+          line.textContent = SXS.t('loaderDone'); line.classList.remove('swap'); void line.offsetWidth; line.classList.add('swap');
+          setTimeout(() => { loader.classList.add('done'); document.body.classList.add('ready'); preloadVideo(); }, 450);
           setTimeout(() => loader.remove(), 1200);
           return;
         }
         requestAnimationFrame(tick);
       })();
-      window.sxreLoaded = () => setTimeout(() => { ready = true; }, Math.max(0, 1600 - (performance.now() - t0)));
+      // Warm the browser cache with the clip while people mix, so video.html starts instantly.
+      // Starts only after the 3D scene is up so it never competes with it. Nothing is played here.
+      function preloadVideo() {
+        const url = 'sxre.mp4';
+        const save = navigator.connection && navigator.connection.saveData;
+        if (save || window.__sxsPreloaded) return;
+        window.__sxsPreloaded = true;
+        const l = document.createElement('link');
+        if (l.relList && l.relList.supports && l.relList.supports('prefetch')) {
+          l.rel = 'prefetch'; l.href = url; l.as = 'video';
+          document.head.appendChild(l);                     // Chrome / Edge / Firefox: kept for the next page
+        } else {
+          fetch(url, { cache: 'force-cache' }).then(r => r.blob()).catch(() => {});   // Safari: lands in the HTTP cache
+        }
+      }
+      window.sxsLoaded = () => setTimeout(() => { ready = true; }, Math.max(0, 1600 - (performance.now() - t0)));
     })();
   </script>
 
-  <canvas id="scene" aria-label="3D scéna: lahev Spritu, prázdná sklenice a sklenice s fialovou tekutinou"></canvas>
+  <canvas id="scene" data-i18n-aria="sceneAria"></canvas>
 
   <header class="tag-wrap">
-    <h1 class="tag" aria-label="SXRE">SXRE
-      <span class="drip" style="--x:9%;  --h:46px; --d:.5s"></span>
-      <span class="drip" style="--x:31%; --h:24px; --d:.8s; --w:5px"></span>
-      <span class="drip g" style="--x:47%; --h:62px; --d:.6s; --w:5px"></span>
-      <span class="drip" style="--x:66%; --h:34px; --d:1s"></span>
-      <span class="drip" style="--x:88%; --h:54px; --d:.7s; --w:7px"></span>
-    </h1>
+    <h1 class="logo chrome" data-text="SXS">SXS</h1>
   </header>
 
   <div class="hud">
     <ol class="steps">
-      <li><button class="step sprite" data-step="0" data-state="active" type="button"><span class="n"><span>1</span></span><span class="label">Nalij Sprite</span></button></li>
-      <li><button class="step lean" data-step="1" data-state="locked" type="button"><span class="n"><span>2</span></span><span class="label">Přilij fialovou</span></button></li>
+      <li><button class="step sprite" data-step="0" data-state="active" type="button"><span class="n"><span>1</span></span><span class="label" data-i18n="step1"></span></button></li>
+      <li><button class="step lean" data-step="1" data-state="locked" type="button"><span class="n"><span>2</span></span><span class="label" data-i18n="step2"></span></button></li>
     </ol>
-    <p class="hint" id="hint" aria-live="polite">Načítám scénu…</p>
+    <p class="hint" id="hint" aria-live="polite"></p>
   </div>
 
-  <section class="drop" id="drop" hidden aria-live="polite">
-    <div class="drop-stage">
-      <p class="fly f1 drop-kicker">Namícháno.</p>
-      <h2 class="fly f2"><span class="drop-tag">SXRE</span></h2>
-      <p class="fly f3 drop-title" id="dropTitle"></p>
-      <p class="fly f4 drop-line" id="dropLine"></p>
-    </div>
-    <p class="drop-skip">Klikni a jdeme na video</p>
-  </section>
+  <div class="fog" aria-hidden="true"></div>
+  <div class="crack" id="crack" aria-hidden="true"></div>
 
-  <div class="wipe" aria-hidden="true">
-    <div class="fill"></div>
-    <svg viewBox="0 0 1200 72" preserveAspectRatio="none">
-      <path fill="#9a52ff" d="M0 0H1200V18C1160 18 1150 64 1128 64S1100 22 1060 22 1010 40 990 40 960 14 900 14 860 70 836 70 806 26 760 26 700 48 676 48 650 12 590 12 548 58 524 58 494 20 440 20 392 38 370 38 344 16 296 16 262 66 236 66 206 24 160 24 118 44 96 44 70 18 0 18Z"/>
-    </svg>
-  </div>
-
-  <div class="fallback"><p>Tvůj prohlížeč neumí WebGL, takže míchání proběhne bez 3D. Použij tlačítka dole.</p></div>
+  <div class="fallback"><p data-i18n="fallback"></p></div>
 
 <script type="importmap">
 { "imports": {
@@ -346,11 +413,144 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
-/* ================== Release info shown after mixing – edit here ================== */
-const RELEASE = {
-  title: 'Název tracku',
-  line: 'Nový klip. Premiéra právě teď.'
-};
+/* ================== Sound: synthesised in the browser, no files ================== */
+const SFX = (() => {
+  let ctx = null, master = null, buf = null;
+  let on = localStorage.getItem('sxs-sound') !== 'off';
+  const R = (a, b) => a + Math.random() * (b - a);
+  function init() {
+    if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    ctx = new AC();
+    master = ctx.createGain(); master.gain.value = on ? 1 : 0; master.connect(ctx.destination);
+    buf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+    const d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    room();
+  }
+  const noise = (loop = true) => { const n = ctx.createBufferSource(); n.buffer = buf; n.loop = loop; return n; };
+  const filt = (type, f, q = .7) => { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; return b; };
+  const gain = v => { const g = ctx.createGain(); g.gain.value = v; return g; };
+  function room() {
+    const n = noise(); n.connect(filt('lowpass', 150)).connect(gain(.05)).connect(master); n.start();       // rumble
+    [[50, .012], [100, .006]].forEach(([f, v]) => { const o = ctx.createOscillator(); o.frequency.value = f; o.connect(gain(v)).connect(master); o.start(); }); // bulb hum
+    setInterval(() => {                                                                                      // dust on the record
+      if (!ctx || ctx.state !== 'running') return;
+      for (let i = 0; i < 3; i++) if (Math.random() < .6) blip(ctx.currentTime + Math.random(), R(.02, .07));
+    }, 1000);
+  }
+  function blip(t, amp) {
+    const n = noise(false), g = gain(0);
+    g.gain.setValueAtTime(amp, t); g.gain.exponentialRampToValueAtTime(.0001, t + .025);
+    n.connect(filt('highpass', 2500)).connect(g).connect(master); n.start(t, Math.random() * 1.5, .04);
+  }
+  function pour(fizzy) {
+    if (!ctx) return { update() {}, stop() {} };
+    const n = noise(), bp = filt('bandpass', 500, .9), g = gain(0);
+    n.connect(bp).connect(g).connect(master); n.start();
+    const lfo = ctx.createOscillator(), lg = gain(160); lfo.frequency.value = 6.5; lfo.connect(lg).connect(bp.frequency); lfo.start();   // glug
+    let fg = null, fn = null;
+    if (fizzy) { fn = noise(); fg = gain(0); fn.connect(filt('highpass', 5000)).connect(fg).connect(master); fn.start(); }
+    return {
+      update(rate, fill) {
+        const t = ctx.currentTime;
+        g.gain.setTargetAtTime(.26 * rate, t, .05);
+        bp.frequency.setTargetAtTime(380 + fill * 1400, t, .1);            // pitch rises as the glass fills
+        lfo.frequency.setTargetAtTime(5 + rate * 4, t, .1);
+        if (fg) fg.gain.setTargetAtTime(.035 * (rate + fill), t, .1);
+      },
+      stop() {
+        const t = ctx.currentTime;
+        g.gain.setTargetAtTime(0, t, .08); n.stop(t + .8); lfo.stop(t + .8);
+        if (fg) { fg.gain.setTargetAtTime(0, t + .4, 1.4); fn.stop(t + 7); }
+      }
+    };
+  }
+  function shatter() {
+    if (!ctx) return; const t = ctx.currentTime;
+    const o = ctx.createOscillator(), og = gain(.55);                       // thump
+    o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(38, t + .3);
+    og.gain.exponentialRampToValueAtTime(.0001, t + .35); o.connect(og).connect(master); o.start(t); o.stop(t + .4);
+    const n = noise(false), ng = gain(.7);                                  // crash
+    ng.gain.setValueAtTime(.7, t); ng.gain.exponentialRampToValueAtTime(.0001, t + .6);
+    n.connect(filt('highpass', 1700)).connect(ng).connect(master); n.start(t, 0, .7);
+    for (let i = 0; i < 34; i++) {                                          // tinkling bits
+      const tt = t + .03 + Math.random() ** 2 * 1.6, f = R(2400, 8200), d = R(.06, .32);
+      const s = ctx.createOscillator(), sg = gain(0); s.type = Math.random() < .5 ? 'sine' : 'triangle';
+      s.frequency.value = f; sg.gain.setValueAtTime(R(.03, .1), tt); sg.gain.exponentialRampToValueAtTime(.0001, tt + d);
+      s.connect(sg).connect(master); s.start(tt); s.stop(tt + d + .02);
+    }
+  }
+  function crack() {
+    if (!ctx) return; const t = ctx.currentTime;
+    const n = noise(false), g = gain(.9);
+    g.gain.setValueAtTime(.9, t); g.gain.exponentialRampToValueAtTime(.0001, t + .16);
+    n.connect(filt('highpass', 2200)).connect(g).connect(master); n.start(t, 0, .2);
+    const o = ctx.createOscillator(), og = gain(.12); o.frequency.value = 3100;
+    og.gain.exponentialRampToValueAtTime(.0001, t + .5); o.connect(og).connect(master); o.start(t); o.stop(t + .55);
+  }
+  function whoosh(dur) {
+    if (!ctx) return; const t = ctx.currentTime;
+    const n = noise(), lp = filt('lowpass', 200, 1.2), g = gain(0);
+    lp.frequency.setValueAtTime(200, t); lp.frequency.exponentialRampToValueAtTime(1500, t + dur * .45); lp.frequency.exponentialRampToValueAtTime(260, t + dur);
+    g.gain.linearRampToValueAtTime(.22, t + dur * .4); g.gain.linearRampToValueAtTime(0, t + dur);
+    n.connect(lp).connect(g).connect(master); n.start(t); n.stop(t + dur + .1);
+  }
+  function bonk() {
+    if (!ctx) return; const t = ctx.currentTime, o = ctx.createOscillator(), g = gain(.25);
+    o.frequency.setValueAtTime(190, t); o.frequency.exponentialRampToValueAtTime(85, t + .18);
+    g.gain.exponentialRampToValueAtTime(.0001, t + .22); o.connect(g).connect(master); o.start(t); o.stop(t + .25);
+  }
+  function setOn(v) {
+    on = v; localStorage.setItem('sxs-sound', v ? 'on' : 'off');
+    if (master) master.gain.setTargetAtTime(v ? 1 : 0, ctx.currentTime, .05);
+  }
+  return { init, pour, shatter, crack, whoosh, bonk, setOn, get on() { return on; } };
+})();
+['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => SFX.init(), { capture: true }));
+const sndBtn = document.getElementById('sndBtn');
+function drawSnd() {
+  document.getElementById('sndIcon').innerHTML = SFX.on
+    ? '<path d="M4 9v6h4l5 5V4L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/>'
+    : '<path d="M4 9v6h4l5 5V4L8 9H4zm12.6 3 2.7-2.7-1.4-1.4-2.7 2.7-2.7-2.7-1.4 1.4 2.7 2.7-2.7 2.7 1.4 1.4 2.7-2.7 2.7 2.7 1.4-1.4z"/>';
+  sndBtn.setAttribute('aria-pressed', String(SFX.on));
+  sndBtn.setAttribute('aria-label', SXS.lang === 'cs' ? (SFX.on ? 'Vypnout zvuk' : 'Zapnout zvuk') : (SFX.on ? 'Sound off' : 'Sound on'));
+}
+sndBtn.addEventListener('click', () => { SFX.setOn(!SFX.on); drawSnd(); });
+SXS.listeners.push(drawSnd); drawSnd();
+
+/* ================== Screen crack + fog ================== */
+const wait = ms => new Promise(r => setTimeout(r, ms));
+function crackScreen(cx, cy) {
+  const w = innerWidth, h = innerHeight, Rmax = Math.hypot(w, h) * .8, TAU = Math.PI * 2;
+  const R = (a, b) => a + Math.random() * (b - a);
+  const n = Math.floor(R(13, 19)), angs = [];
+  for (let i = 0; i < n; i++) angs.push(i / n * TAU + R(-.16, .16));
+  const P = ([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`;
+  const paths = [];
+  angs.forEach(a => {                                                   // radial cracks
+    const pts = [[cx, cy]]; let r = R(4, 10), ang = a;
+    const reach = Rmax * R(.3, 1);
+    while (r < reach) { r += R(26, 80) * (1 + r / 500); ang += R(-.08, .08); pts.push([cx + Math.cos(ang) * r, cy + Math.sin(ang) * r]); }
+    paths.push({ d: 'M' + pts.map(P).join('L'), delay: R(0, .06) });
+  });
+  [R(16, 26), R(46, 70), R(100, 140), R(180, 250), R(300, 380)].forEach((rr, k) => {   // concentric rings
+    for (let i = 0; i < n; i++) {
+      if (Math.random() > .72 - k * .08) continue;
+      const a1 = angs[i], a2 = angs[(i + 1) % n] + (i === n - 1 ? TAU : 0), am = (a1 + a2) / 2, rm = rr * R(.86, 1.12);
+      const p1 = [cx + Math.cos(a1) * rr, cy + Math.sin(a1) * rr], p2 = [cx + Math.cos(a2) * rr * R(.92, 1.08), cy + Math.sin(a2) * rr * R(.92, 1.08)];
+      paths.push({ d: `M${P(p1)}L${P([cx + Math.cos(am) * rm, cy + Math.sin(am) * rm])}L${P(p2)}`, delay: .07 + k * .05 + R(0, .05) });
+    }
+  });
+  const ps = paths.map(p => `<path pathLength="1" style="--d:${p.delay.toFixed(3)}s" d="${p.d}"/>`).join('');
+  const svg = `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+    <defs><radialGradient id="cg"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+    <circle class="flash" cx="${cx}" cy="${cy}" r="${Math.min(w, h) * .09}" fill="url(#cg)"/>
+    <g stroke="rgba(0,0,0,.5)" stroke-width="3.2" transform="translate(1.6 1.6)">${ps}</g>
+    <g stroke="rgba(255,255,255,.92)" stroke-width="1.3">${ps}</g>
+  </svg>`;
+  document.getElementById('crack').innerHTML = svg;
+  sessionStorage.setItem('sxs-crack', svg);                            // video.html opens behind the same cracked glass
+}
 
 /* ================== HUD + game logic (works with or without 3D) ================== */
 const hintEl = document.getElementById('hint');
@@ -360,18 +560,12 @@ const SPEED = reduce ? 0.5 : 1;
 let step = 0;      // 0 = nalij Sprite, 1 = přilij fialovou, 2 = hotovo
 let busy = false;
 
-const HINTS = {
-  start: 'Klikni na lahev Spritu a nalij ho do prázdné sklenice.',
-  spritePouring: 'Sprite teče…',
-  next: 'Teď klikni na sklenici s fialovou a přilij ji.',
-  leanPouring: 'Fialová teče…',
-  wrongOrder: 'Nejdřív Sprite. Fialová přijde na řadu až potom.',
-  emptyGlass: 'Do téhle sklenice se nalévá. Začni lahví Spritu.',
-  spriteDone: 'Sprite už je uvnitř. Teď přilij fialovou.',
-  done: 'Namícháno. Pouštím video…'
-};
-function hint(text, warn = false) {
-  hintEl.textContent = text;
+// Hints are stored by key so switching language re-renders the current one
+const HINTS = new Proxy({}, { get: (_, k) => k });
+let hintKey = 'loading';
+function hint(key, warn = false) {
+  hintKey = key;
+  hintEl.textContent = SXS.t(key);
   hintEl.classList.remove('warn');
   if (warn) { void hintEl.offsetWidth; hintEl.classList.add('warn'); }
 }
@@ -379,27 +573,9 @@ function setStep(n) {
   step = n;
   stepBtns.forEach((b, i) => b.dataset.state = i < n ? 'done' : i === n ? 'active' : 'locked');
 }
-// Big text flies in from the back, then the video page opens (auto, or on click / Enter)
-function playDrop() {
-  const drop = document.getElementById('drop');
-  document.getElementById('dropTitle').textContent = RELEASE.title;
-  document.getElementById('dropLine').textContent = RELEASE.line;
-  drop.hidden = false;
-  document.body.classList.add('dropping');
-  requestAnimationFrame(() => requestAnimationFrame(() => drop.classList.add('on')));
-  if (!reduce) setTimeout(() => drop.classList.add('impact'), 1180);   // SXRE lands
-  return new Promise(resolve => {
-    let done = false;
-    const go = () => { if (!done) { done = true; removeEventListener('keydown', onKey); resolve(); } };
-    const onKey = e => { if (e.key === 'Enter' || e.key === ' ') go(); };
-    setTimeout(go, reduce ? 3000 : 4800);
-    setTimeout(() => { drop.addEventListener('click', go); addEventListener('keydown', onKey); }, 700);
-  });
-}
 function goToVideo() {
-  sessionStorage.setItem('sxre-mixed', '1');
-  document.querySelector('.wipe').classList.add('go');
-  setTimeout(() => { location.href = 'video.html'; }, reduce ? 400 : 1350);
+  sessionStorage.setItem('sxs-mixed', '1');
+  location.href = 'video.html';
 }
 
 let api = null; // filled by 3D scene
@@ -414,19 +590,46 @@ async function actSprite() {
 }
 async function actLean() {
   if (busy) return;
-  if (step === 0) { hint(HINTS.wrongOrder, true); if (api) { busy = true; await api.shake('lean'); busy = false; } return; }
+  if (step === 0) { hint(HINTS.wrongOrder, true); SFX.bonk(); if (api) { busy = true; await api.shake('lean'); busy = false; } return; }
   if (step !== 1) return;
   busy = true; hint(HINTS.leanPouring);
   if (api) await api.pourLean();
   setStep(2); hint(HINTS.done);
-  if (api) await api.finale();
-  await playDrop();
+  // shards fly at the viewer, one cracks the screen, then the room fogs over
+  const hit = api ? await api.finale() : null;
+  // keep the impact in the middle band of the screen, wherever the shard came in
+  const cx = Math.min(innerWidth * .66, Math.max(innerWidth * .34, hit ? hit.x : innerWidth * .52));
+  const cy = Math.min(innerHeight * .6, Math.max(innerHeight * .34, hit ? hit.y : innerHeight * .46));
+  crackScreen(cx, cy);
+  SFX.crack();
+  await wait(reduce ? 200 : 520);
+  document.body.classList.add('fogging'); SFX.whoosh(1.7);
+  await wait(reduce ? 700 : 1650);
   goToVideo();
 }
 function actTarget() { if (!busy && step === 0) hint(HINTS.emptyGlass, true); }
 
+// Idle nudge: if nobody does anything for a while, the thing to tap gives a little wiggle
+let lastAct = performance.now();
+['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => { lastAct = performance.now(); }));
+setInterval(async () => {
+  if (!api || busy || step > 1 || !document.body.classList.contains('ready') || performance.now() - lastAct < 7000) return;
+  lastAct = performance.now(); busy = true;
+  hintEl.classList.remove('nudge'); void hintEl.offsetWidth; hintEl.classList.add('nudge');
+  await api.shake(step === 0 ? 'sprite' : 'lean');
+  busy = false;
+}, 1000);
+
 stepBtns[0].addEventListener('click', actSprite);
 stepBtns[1].addEventListener('click', actLean);
+SXS.listeners.push(() => { hintEl.textContent = SXS.t(hintKey); });
+hintEl.textContent = SXS.t(hintKey);   // the hint is owned by the game logic, not by SXS.apply()
+
+// Silver logo: the highlight follows the pointer (or the phone's tilt) like a real reflection
+const chromes = () => document.querySelectorAll('.chrome');
+const setShine = k => chromes().forEach(el => el.style.setProperty('--lx', (15 + k * 70).toFixed(1) + '%'));
+addEventListener('pointermove', e => setShine(e.clientX / innerWidth));
+addEventListener('deviceorientation', e => { if (e.gamma != null) setShine(Math.min(1, Math.max(0, (e.gamma + 30) / 60))); });
 
 /* ================== 3D scene ================== */
 let renderer;
@@ -435,16 +638,17 @@ try {
 } catch (e) {
   document.body.classList.add('no-gl');
   hint(HINTS.start);
-  window.sxreLoaded && window.sxreLoaded();
+  window.sxsLoaded && window.sxsLoaded();
 }
 
 if (renderer) {
   await document.fonts.load('100px "Sedgwick Ave Display"').catch(() => {});
+  await document.fonts.load('900 100px "Grenze Gotisch"').catch(() => {});
   await document.fonts.load('800 100px "Bricolage Grotesque"').catch(() => {});
   api = buildScene(renderer);
   hint(HINTS.start);
   // let the scene draw a couple of frames (shader compile) before the loader lifts
-  requestAnimationFrame(() => requestAnimationFrame(() => window.sxreLoaded && window.sxreLoaded()));
+  requestAnimationFrame(() => requestAnimationFrame(() => window.sxsLoaded && window.sxsLoaded()));
 }
 
 function buildScene(renderer) {
@@ -456,23 +660,23 @@ function buildScene(renderer) {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.setSize(innerWidth, innerHeight);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = .95;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x0d0518);
-  scene.fog = new THREE.FogExp2(0x0d0518, 0.045);
+  scene.background = new THREE.Color(0x030203);
+  scene.fog = new THREE.FogExp2(0x030203, 0.07);
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.55;
+  scene.environmentIntensity = 0.35;
 
   const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.1, 100);
   /* ---- elastic framing ----
      The camera fits a "shot box" (world-space region of interest) into the free band
      between the logo and the HUD, for any screen size or orientation. */
   const tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-  const tagEl = document.querySelector('.tag');
+  const tagEl = document.querySelector('.logo');
   const hudEl = document.querySelector('.hud');
   let rowX = 2.45;            // distance of bottle / purple glass from the centre glass
   let shot = 'idle';
@@ -481,7 +685,7 @@ function buildScene(renderer) {
     idle:   () => { const m = innerWidth < innerHeight * .8 ? .75 : 1.1; return [-rowX - m, rowX + m, -.55, 2.75]; },
     sprite: () => [Math.min(-2.95, -rowX - .6), .9, -.45, 3.95],
     lean:   () => [-.9, rowX + .8, -.45, 3.8],
-    finale: () => [-1.05, 1.05, -.2, 1.8]
+    finale: () => [-1.7, 1.7, -.5, 1.9]
   };
   const view = { pos: new THREE.Vector3(), target: new THREE.Vector3() };
   const look = new THREE.Vector3();
@@ -496,7 +700,7 @@ function buildScene(renderer) {
     const bx = (x0 + x1) / 2, ty = (y0 + y1) / 2 - c * d * tanH;
     view.target.set(bx, ty, 0);
     view.pos.set(bx, ty + d * (a < .8 ? .34 : .16), d);   // portrait looks more from above to separate the rows
-    scene.fog.density = .045 * Math.min(1, 9.6 / d);
+    scene.fog.density = .052 * Math.min(1, 9.6 / d);   // dense: the room behind fades into the dark
   }
   function rowFor(a) { return a < .8 ? 1.3 : THREE.MathUtils.clamp(1.55 + (a - .8) * 1.15, 1.55, 3.1); }
   rowX = rowFor(innerWidth / innerHeight);
@@ -521,56 +725,130 @@ function buildScene(renderer) {
     g.fillStyle = r; g.fillRect(0, 0, 128, 128);
   });
 
-  /* ---- room: bar counter + tagged concrete wall ---- */
+  /* ---- room: beat-up wooden table + grimy traphouse wall ---- */
+  const woodTex = canvasTex(1024, 1024, (g, w, h) => {
+    const planks = 6, pw = w / planks;
+    for (let i = 0; i < planks; i++) {
+      const base = [42 + Math.random() * 12, 29 + Math.random() * 8, 20 + Math.random() * 6];
+      g.fillStyle = `rgb(${base.map(Math.round)})`; g.fillRect(i * pw, 0, pw, h);
+      for (let l = 0; l < 70; l++) {                                   // grain
+        const x = i * pw + Math.random() * pw, a = Math.random() * .16;
+        g.strokeStyle = Math.random() > .5 ? `rgba(0,0,0,${a})` : `rgba(120,85,55,${a * .6})`;
+        g.lineWidth = .6 + Math.random() * 2;
+        g.beginPath(); g.moveTo(x, 0);
+        for (let y = 0; y <= h; y += 32) g.lineTo(x + Math.sin(y * .012 + l) * 5, y);
+        g.stroke();
+      }
+      for (let k = 0; k < 2; k++) {                                    // knots
+        const kx = i * pw + pw * (.3 + Math.random() * .4), ky = Math.random() * h;
+        for (let r = 16; r > 2; r -= 3) { g.strokeStyle = `rgba(15,8,4,${.25})`; g.beginPath(); g.ellipse(kx, ky, r * .6, r * 1.8, 0, 0, Math.PI * 2); g.stroke(); }
+      }
+      g.fillStyle = 'rgba(0,0,0,.85)'; g.fillRect(i * pw, 0, 3, h);   // seams
+    }
+    for (let k = 0; k < 9; k++) {                                       // cup rings + stains
+      const x = Math.random() * w, y = Math.random() * h, r = 30 + Math.random() * 40;
+      g.strokeStyle = `rgba(10,5,2,${.25 + Math.random() * .2})`; g.lineWidth = 3 + Math.random() * 4;
+      g.beginPath(); g.arc(x, y, r, Math.random() * 3, Math.random() * 3 + 4.2); g.stroke();
+    }
+    for (let k = 0; k < 140; k++) {                                     // scratches
+      const x = Math.random() * w, y = Math.random() * h, l = 10 + Math.random() * 60, a = Math.random() * Math.PI;
+      g.strokeStyle = `rgba(160,120,85,${Math.random() * .12})`; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke();
+    }
+  });
+  woodTex.wrapS = woodTex.wrapT = THREE.RepeatWrapping; woodTex.repeat.set(7, 7);
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(60, 60),
-    new THREE.MeshStandardMaterial({ color: 0x1b0c2c, roughness: .5, metalness: .25 })
+    new THREE.MeshStandardMaterial({ map: woodTex, color: 0x8a7a6c, roughness: .62, metalness: 0 })
   );
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
 
   const wallTex = canvasTex(2048, 1024, (g, w, h) => {
-    g.fillStyle = '#1a1224'; g.fillRect(0, 0, w, h);
-    for (let i = 0; i < 30000; i++) {
-      const light = Math.random() > .5 ? 255 : 0;
-      g.fillStyle = `rgba(${light},${light},${light},${Math.random() * .06})`;
+    g.fillStyle = '#16130f'; g.fillRect(0, 0, w, h);
+    // old wallpaper stripes, mostly gone
+    for (let x = 0; x < w; x += 64) { g.fillStyle = `rgba(70,60,45,${.05 + Math.random() * .05})`; g.fillRect(x, 0, 26, h); }
+    // water stains running down
+    for (let i = 0; i < 14; i++) {
+      const x = Math.random() * w, y = Math.random() * h * .5, r = 80 + Math.random() * 220;
+      const st = g.createRadialGradient(x, y, 0, x, y, r);
+      st.addColorStop(0, 'rgba(40,30,15,.55)'); st.addColorStop(.7, 'rgba(25,18,10,.25)'); st.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = st; g.fillRect(x - r, y - r, r * 2, r * 2 + 260);
+    }
+    // grime noise
+    for (let i = 0; i < 40000; i++) {
+      const v = Math.random() > .5 ? 255 : 0;
+      g.fillStyle = `rgba(${v},${v},${v},${Math.random() * .05})`;
       g.fillRect(Math.random() * w, Math.random() * h, 2, 2);
     }
-    g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = 4;
-    for (let x = 0; x <= w; x += 512) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
-    g.beginPath(); g.moveTo(0, 520); g.lineTo(w, 520); g.stroke();
-    const tags = [
-      ['SXRE', 560, 1020, 640, -.07, 'rgba(155,77,255,.20)', 'rgba(67,226,123,.12)'],
-      ['sxre', 150, 230, 300, -.18, 'rgba(244,236,255,.16)'],
-      ['SXRE', 120, 1780, 260, .12, 'rgba(67,226,123,.18)'],
-      ['sxre', 110, 1620, 860, -.1, 'rgba(184,140,255,.16)'],
-      ['SX', 170, 360, 860, .08, 'rgba(244,236,255,.10)'],
-      ['RE', 90, 1260, 180, -.2, 'rgba(184,140,255,.14)']
-    ];
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    for (const [txt, size, x, y, rot, fill, outline] of tags) {
-      g.save(); g.translate(x, y); g.rotate(rot);
-      g.font = `${size}px "Sedgwick Ave Display", cursive`;
-      if (outline) { g.lineWidth = size * .06; g.strokeStyle = outline; g.strokeText(txt, 10, 10); }
-      g.fillStyle = fill; g.fillText(txt, 0, 0);
-      for (let d = 0; d < 5; d++) {
-        const dx = (Math.random() - .5) * size * txt.length * .5;
-        g.fillRect(dx, size * .3, Math.max(2, size * .025), 20 + Math.random() * size * .6);
-      }
+    // cracks
+    g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 2;
+    for (let c = 0; c < 9; c++) {
+      let x = Math.random() * w, y = Math.random() * h; g.beginPath(); g.moveTo(x, y);
+      for (let k = 0; k < 14; k++) { x += (Math.random() - .5) * 40; y += Math.random() * 30; g.lineTo(x, y); }
+      g.stroke();
+    }
+    // boarded-up window with light leaking through the gaps
+    const wx = 1380, wy = 120, ww = 420, wh = 330;
+    g.fillStyle = '#050403'; g.fillRect(wx, wy, ww, wh);
+    for (let k = 0; k < 4; k++) { g.fillStyle = 'rgba(150,170,200,.18)'; g.fillRect(wx + 10, wy + 28 + k * 82, ww - 20, 6); }
+    for (let k = 0; k < 5; k++) {
+      const by = wy - 10 + k * 76, tilt = (Math.random() - .5) * .08;
+      g.save(); g.translate(wx + ww / 2, by + 30); g.rotate(tilt);
+      g.fillStyle = `rgb(${52 + k * 3},${38 + k * 2},${26})`; g.fillRect(-ww / 2 - 30, -26, ww + 60, 52);
+      g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(-ww / 2 - 30, 20, ww + 60, 6);
+      g.fillStyle = '#777'; g.beginPath(); g.arc(-ww / 2 - 10, 0, 4, 0, 7); g.arc(ww / 2 + 10, 0, 4, 0, 7); g.fill();
       g.restore();
     }
+    // a few faded chalk / marker tags
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (const [txt, size, x, y, rot, a] of [['SXS', 300, 640, 520, -.06, .10], ['sxs', 120, 1150, 760, .1, .12], ['SXS', 90, 1820, 700, -.15, .09], ['$', 140, 300, 820, .2, .08]]) {
+      g.save(); g.translate(x, y); g.rotate(rot);
+      g.font = `${size}px "Sedgwick Ave Display", cursive`; g.fillStyle = `rgba(220,215,205,${a})`; g.fillText(txt, 0, 0);
+      g.restore();
+    }
+    // vignette: the corners fall into darkness
+    const v = g.createRadialGradient(w * .5, h * .55, h * .2, w * .5, h * .55, w * .62);
+    v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.75)');
+    g.fillStyle = v; g.fillRect(0, 0, w, h);
   });
-  const wall = new THREE.Mesh(new THREE.PlaneGeometry(36, 18), new THREE.MeshStandardMaterial({ map: wallTex, roughness: .95 }));
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(36, 18), new THREE.MeshStandardMaterial({ map: wallTex, color: 0x9a9490, roughness: 1 }));
   wall.position.set(0, 8.5, -6.5); wall.receiveShadow = true; scene.add(wall);
 
-  /* ---- lights ---- */
-  scene.add(new THREE.HemisphereLight(0x9b6bff, 0x07020c, .45));
-  const key = new THREE.SpotLight(0xfff4ff, 140, 0, Math.PI / 7, .55, 1.6);
-  key.position.set(2.2, 9.5, 5.5); key.target.position.set(0, .8, 0);
-  key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -.0004; key.shadow.radius = 4;
+  /* ---- lights: one bare bulb, a TV somewhere off-screen, faint drink glow ---- */
+  scene.add(new THREE.HemisphereLight(0x3a3040, 0x050302, .14));
+  const BULB = new THREE.Vector3(.3, 5.6, .6);   // hangs just above the frame, its light pools on the table
+  const key = new THREE.SpotLight(0xffb86a, 150, 0, Math.PI / 3, .75, 1.7);
+  key.position.copy(BULB); key.target.position.set(0, 0, .2);
+  key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -.0005; key.shadow.radius = 5;
   scene.add(key, key.target);
-  const rimLean = new THREE.PointLight(0xa64dff, 26, 16, 1.4); rimLean.position.set(4, 3.2, -2.6); scene.add(rimLean);
-  const rimSprite = new THREE.PointLight(0x3dff86, 18, 16, 1.4); rimSprite.position.set(-4, 2.6, -2.6); scene.add(rimSprite);
+  const bulbFill = new THREE.PointLight(0xffa45a, 8, 11, 1.8); bulbFill.position.copy(BULB); scene.add(bulbFill);
+  const bulb = new THREE.Group();
+  const bulbGlass = new THREE.Mesh(new THREE.SphereGeometry(.13, 20, 14), new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 3.2, 1.5), toneMapped: false }));
+  bulbGlass.scale.set(1, 1.25, 1);
+  const socket = new THREE.Mesh(new THREE.CylinderGeometry(.06, .07, .16, 16), new THREE.MeshStandardMaterial({ color: 0x1a1816, roughness: .5, metalness: .6 }));
+  socket.position.y = .2;
+  const cord = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, 10, 6), new THREE.MeshStandardMaterial({ color: 0x0c0b0a, roughness: .8 }));
+  cord.position.y = 5.25;
+  bulb.add(bulbGlass, socket, cord); bulb.position.copy(BULB); scene.add(bulb);
+  const tv = new THREE.PointLight(0x6d8dff, 0, 16, 1.2); tv.position.set(6, 1.6, 3.5); scene.add(tv);
+  const rimLean = new THREE.PointLight(0x8a3dff, 7, 12, 1.5); rimLean.position.set(4, 2.6, -2.4); scene.add(rimLean);
+  const rimSprite = new THREE.PointLight(0x3dff86, 4, 12, 1.5); rimSprite.position.set(-4, 2.2, -2.4); scene.add(rimSprite);
   const glow = new THREE.PointLight(0xb88cff, 0, 6, 1.5); glow.position.set(0, 1.1, .9); scene.add(glow);
+  // bulb sways a little and sometimes flickers; the TV throws restless blue light
+  let flickerT = 0, flickerOn = 1, tvT = 0;
+  function updateRoomLights(dt, t) {
+    const sway = Math.sin(t * .8) * .07, swayZ = Math.cos(t * .63) * .04;
+    bulb.position.set(BULB.x + sway, BULB.y, BULB.z + swayZ);
+    bulb.rotation.z = -sway * .25; bulb.rotation.x = swayZ * .25;
+    key.position.copy(bulb.position); bulbFill.position.copy(bulb.position);
+    flickerT -= dt;
+    if (flickerT <= 0) { flickerOn = Math.random() < .12 ? .25 + Math.random() * .4 : 1; flickerT = flickerOn < 1 ? .05 + Math.random() * .08 : .3 + Math.random() * 2.5; }
+    const f = flickerOn * (.96 + Math.random() * .04);
+    key.intensity = 150 * f; bulbFill.intensity = 8 * f;
+    bulbGlass.material.color.setRGB(2.6 * f, 1.7 * f, .85 * f);
+    tvT -= dt;
+    if (tvT <= 0) { tv.intensity = .8 + Math.random() * 3.2; tv.color.setHSL(.6 + Math.random() * .06, .7, .55 + Math.random() * .2); tvT = .06 + Math.random() * .25; }
+  }
 
   /* ---- materials ---- */
   const glassMat = new THREE.MeshPhysicalMaterial({
@@ -602,6 +880,15 @@ function buildScene(renderer) {
     const p = [[0, 0], [G.RB - .04, 0], [G.RB, .035], [G.RT, G.H], [G.RT - G.T * .5, G.H + .012], [G.RT - G.T, G.H], [G.RB - G.T, G.BASE], [0, G.BASE]];
     return new THREE.LatheGeometry(p.map(([x, y]) => new THREE.Vector2(x, y)), 72);
   }
+  // small unlabelled medicine bottle (clear glass so the purple shows)
+  function medBottleGeometry() {
+    const p = [[0, 0], [.31, 0], [.36, .04], [.37, .1], [.37, .98], [.34, 1.1], [.21, 1.22], [.15, 1.28], [.15, 1.42], [.18, 1.44], [.18, 1.52], [.14, 1.54], [0, 1.54]];
+    return new THREE.LatheGeometry(p.map(([x, y]) => new THREE.Vector2(x, y)), 64);
+  }
+  const medMat = new THREE.MeshPhysicalMaterial({
+    color: 0xf4f1ff, roughness: .05, transmission: 1, thickness: .45, ior: 1.5,
+    clearcoat: 1, clearcoatRoughness: .05, specularIntensity: 1
+  });
   function bottleGeometry() {
     const p = [[0, 0], [.34, 0], [.39, .04], [.4, .12], [.4, 1.38], [.37, 1.62], [.25, 1.96], [.165, 2.24], [.145, 2.42], [.168, 2.45], [.168, 2.55], [.13, 2.58], [0, 2.58]];
     return new THREE.LatheGeometry(p.map(([x, y]) => new THREE.Vector2(x, y)), 72);
@@ -627,6 +914,24 @@ function buildScene(renderer) {
       this.group.add(this.bubbles);
       this.blob = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.9), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false }));
       this.blob.rotation.x = -Math.PI / 2; this.blob.position.set(x, .006, 0); scene.add(this.blob);
+    }
+    // real volume of liquid for a fill level (integrates the inner radius profile), and the inverse
+    volTable() {
+      if (!this._vt) {
+        const n = 96, t = [0], dy = (this.maxY - this.minY) / n;
+        for (let i = 1; i <= n; i++) { const r = this.radius(this.minY + (i - .5) * dy) - .007; t.push(t[i - 1] + Math.PI * r * r * dy); }
+        this._vt = t;
+      }
+      return this._vt;
+    }
+    vol(level) {
+      const t = this.volTable(), x = THREE.MathUtils.clamp(level, 0, 1) * (t.length - 1), i = Math.floor(x);
+      return i >= t.length - 1 ? t[t.length - 1] : t[i] + (t[i + 1] - t[i]) * (x - i);
+    }
+    levelFor(v) {
+      const t = this.volTable(); v = THREE.MathUtils.clamp(v, 0, t[t.length - 1]);
+      let i = 0; while (i < t.length - 2 && t[i + 1] < v) i++;
+      return (i + (v - t[i]) / Math.max(1e-9, t[i + 1] - t[i])) / (t.length - 1);
     }
     range() {
       const h = this.level * (this.maxY - this.minY);
@@ -675,9 +980,9 @@ function buildScene(renderer) {
     anchor: new THREE.Vector3(0, G.H, 0), bubbles: 90, fizz: 0
   });
   const lean = new Vessel({
-    name: 'lean', x: 2.45, geo: glassGeometry(), mat: glassMat,
-    minY: G.BASE, maxY: G.MAX, radius: glassInner, level: .72, color: COL.lean,
-    anchor: new THREE.Vector3(-G.RT, G.H, 0), bubbles: 24, fizz: .3
+    name: 'lean', x: 2.45, geo: medBottleGeometry(), mat: medMat,
+    minY: .09, maxY: .97, radius: () => .33, level: .8, color: COL.lean,
+    anchor: new THREE.Vector3(0, 1.54, 0), bubbles: 18, fizz: .25
   });
   lean.liquid.material.emissiveIntensity = .35;
   const vessels = [bottle, target, lean];
@@ -792,7 +1097,7 @@ function buildScene(renderer) {
     });
 
     /* -- cash: loose notes + banded stacks. Dollar look, but a parody note
-          ("Underground States of SXRE", hooded portrait) – not a copy of real currency -- */
+          ("Underground States of SXS", hooded portrait) – not a copy of real currency -- */
     const WORDS = { 100: 'ONE HUNDRED DOLLARS', 50: 'FIFTY DOLLARS', 20: 'TWENTY DOLLARS' };
     function billTex(value) {
       return canvasTex(1024, 470, (g, w, h) => {
@@ -820,10 +1125,10 @@ function buildScene(renderer) {
         g.textAlign = 'right'; g.fillText(value, w - 56, 92); g.fillText(value, w - 56, h - 84);
         // header / footer
         g.textAlign = 'center'; g.font = '700 30px Georgia, "Times New Roman", serif';
-        g.fillText('THE UNDERGROUND STATES OF SXRE', w / 2, 70);
+        g.fillText('THE UNDERGROUND STATES OF SXS', w / 2, 70);
         g.font = 'italic 700 28px Georgia, "Times New Roman", serif';
         g.fillText(WORDS[value], w / 2, h - 62);
-        g.font = '600 18px Georgia, serif'; g.fillText('IN SXRE WE TRUST', w / 2, 104);
+        g.font = '600 18px Georgia, serif'; g.fillText('IN SXS WE TRUST', w / 2, 104);
         // portrait oval with a hooded figure
         const cx = w / 2, cy = h / 2 + 12, rx = 108, ry = 132;
         g.save(); g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, TAU); g.clip();
@@ -929,7 +1234,16 @@ function buildScene(renderer) {
     crumbs.receiveShadow = true;
     const crumbCols = ['#c8954f', '#a86b32', '#e2c08a', '#6b6460', '#8a837c', '#d9d2c3', '#3a332f'].map(c => new THREE.Color(c));
 
-    scene.add(chain, ashtray, bills, stacks, lighter, crumbs, ...papers, ...spills);
+    const medCap = new THREE.Group();
+    const mc = new THREE.Mesh(new THREE.CylinderGeometry(.21, .21, .2, 36), new THREE.MeshStandardMaterial({ color: 0xeeeeea, roughness: .55 }));
+    const mcTop = new THREE.Mesh(new THREE.CylinderGeometry(.19, .19, .01, 36), new THREE.MeshStandardMaterial({ color: 0xd8d8d2, roughness: .7 }));
+    mcTop.position.y = .101; mc.add(mcTop);
+    for (let r = 0; r < 28; r++) {                                       // grip ridges
+      const rib = new THREE.Mesh(new THREE.BoxGeometry(.012, .18, .02), mc.material);
+      const a = r / 28 * TAU; rib.position.set(Math.cos(a) * .212, 0, Math.sin(a) * .212); rib.rotation.y = -a; mc.add(rib);
+    }
+    mc.rotation.z = Math.PI / 2; mc.position.y = .21; medCap.add(mc); casts(medCap);
+    scene.add(chain, ashtray, bills, stacks, lighter, crumbs, medCap, ...papers, ...spills);
 
     function place(o, [x, z, r = 0, s = 1]) { o.position.set(x, o.position.y, z); o.rotation.y = r; o.scale.setScalar(s); }
     function placeFlat(o, x, z) { o.position.set(x, .0025, z); }
@@ -941,15 +1255,17 @@ function buildScene(renderer) {
       if (!portrait) spots = {
         ashtray: [R * .55, 1.0, .4, 1.45], chain: [-.45, 1.0, -1.0, 1.35], bills: [-1.3, .45, .1, 2], stacks: [R * .5 + .15, -.85, -.35, 1.8],
         lighter: [-R - .45, 1.15, .7, 2], paperA: [R + .8, -.45], paperB: [-R - 1.05, .35],
-        spills: [[.55, .66], [.78, .52], [R - .8, .6], [R - .62, .78], [-R + .75, .62], [-.68, .5]]
+        spills: [[.55, .66], [.78, .52], [R - .8, .6], [R - .62, .78], [-R + .75, .62], [-.68, .5]],
+        medCap: [R + .85, .75, .5]
       };
       else spots = {
         ashtray: [.85, 1.1, .4, 1.4], chain: [-.6, 1.05, -1.0, 1.15], bills: [-1.0, .3, .2, 2], stacks: [1.55, 0, -.6, 1.6],
         lighter: [-1.6, 1.35, .9, 1.8], paperA: [.2, -1.7], paperB: [-1.9, -.3],
-        spills: [[.55, .66], [.74, .52], [R - .45, -.45], [R - .3, -.35], [-R + .5, -.55], [-.6, .45]]
+        spills: [[.55, .66], [.74, .52], [R - .45, -.45], [R - .3, -.35], [-R + .5, -.55], [-.6, .45]],
+        medCap: [.6, -.85, .3]
       };
       place(ashtray, spots.ashtray); place(chain, spots.chain); place(bills, spots.bills);
-      place(stacks, spots.stacks); place(lighter, spots.lighter);
+      place(stacks, spots.stacks); place(lighter, spots.lighter); place(medCap, spots.medCap);
       papers[0].position.set(spots.paperA[0], .1, spots.paperA[1]);
       papers[1].position.set(spots.paperB[0], .1, spots.paperB[1]);
       papers.forEach(p => p.scale.setScalar(1.7));
@@ -1056,17 +1372,151 @@ function buildScene(renderer) {
   }
 
   /* ---- floating haze ---- */
-  const N = 340, dPos = new Float32Array(N * 3), dCol = new Float32Array(N * 3), dSpd = new Float32Array(N);
-  const cA = new THREE.Color(0xb88cff), cB = new THREE.Color(0x43e27b);
+  const N = 160, dPos = new Float32Array(N * 3), dCol = new Float32Array(N * 3), dSpd = new Float32Array(N);
+  const cA = new THREE.Color(0xffcf9a), cB = new THREE.Color(0xb9a6d6);
   for (let i = 0; i < N; i++) {
-    dPos.set([(Math.random() - .5) * 18, Math.random() * 8, -6 + Math.random() * 9], i * 3);
+    dPos.set([(Math.random() - .5) * 9, Math.random() * 5, -2.5 + Math.random() * 5], i * 3);
     const c = Math.random() < .7 ? cA : cB; dCol.set([c.r, c.g, c.b], i * 3); dSpd[i] = .3 + Math.random();
   }
   const dustGeo = new THREE.BufferGeometry();
   dustGeo.setAttribute('position', new THREE.BufferAttribute(dPos, 3));
   dustGeo.setAttribute('color', new THREE.BufferAttribute(dCol, 3));
-  const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ size: .07, map: dotTex, vertexColors: true, transparent: true, opacity: .55, depthWrite: false, blending: THREE.AdditiveBlending }));
+  const dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ size: .07, map: dotTex, vertexColors: true, transparent: true, opacity: .32, depthWrite: false, blending: THREE.AdditiveBlending }));
   scene.add(dust);
+
+  /* ---- after mixing: the glass shatters, shards bounce on the table, the drink spills ---- */
+  let shakeAmt = 0;
+  const shatter = (() => {
+    const shardMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: .5, roughness: .03, clearcoat: 1, clearcoatRoughness: .02, specularIntensity: 1, side: THREE.DoubleSide, depthWrite: false });
+    const wetMat = shardMat.clone(); wetMat.color.set(0xc9a8ff); wetMat.opacity = .62;
+    const dropMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: .35, roughness: .05, clearcoat: 1 });
+    const puddleMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: .2, roughness: .02, clearcoat: 1, transparent: true, opacity: .9 });
+    const DN = 170, GRAV = 9.8;
+    const drops = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), dropMat, DN);
+    drops.frustumCulled = false; drops.visible = false; scene.add(drops);
+    const dropData = [], shards = [], puddles = [], flyers = [];
+    let active = false, t = 0, hitCb = null;
+    const toCam = new THREE.Vector3();
+    const flat = new THREE.Quaternion(), tmpE = new THREE.Euler();
+
+    function shardGeo(size) {
+      const n = Math.random() < .4 ? 4 : 3, pts = [];
+      for (let i = 0; i < n; i++) {
+        const a = i / n * TAU + (Math.random() - .5) * 1.1, r = size * (.45 + Math.random() * .65);
+        pts.push(new THREE.Vector2(Math.cos(a) * r, Math.sin(a) * r));
+      }
+      const g = new THREE.ExtrudeGeometry(new THREE.Shape(pts), { depth: .014, bevelEnabled: false });
+      g.translate(0, 0, -.007);
+      return g;
+    }
+
+    function start() {
+      active = true; t = 0;
+      const [lb, lt] = target.range();
+      const c = target.liquid.material.color;
+      const deep = c.clone().multiplyScalar(.55);               // spilled on dark wood it reads deeper
+      [dropMat, puddleMat].forEach(m => { m.color.copy(deep); m.emissive.copy(deep).multiplyScalar(.6); });
+      target.shell.visible = target.liquid.visible = target.bubbles.visible = target.blob.visible = false;
+      const o = target.group.position;
+      // shards: a few heavy bits of the base, the rest from the wall
+      for (let i = 0; i < 72; i++) {
+        const base = i < 8;
+        const y = base ? .04 + Math.random() * .08 : .16 + Math.random() * (G.H - .16);
+        const th = Math.random() * TAU, r = base ? Math.random() * .38 : G.RB + (G.RT - G.RB) * (y / G.H);
+        const m = new THREE.Mesh(shardGeo(base ? .13 + Math.random() * .1 : .05 + Math.random() * .12), y < lt ? wetMat : shardMat);
+        m.position.set(o.x + Math.cos(th) * r, y, o.z + Math.sin(th) * r);
+        m.lookAt(o.x + Math.cos(th) * 9, y, o.z + Math.sin(th) * 9);
+        const pow = base ? .5 : 1.4 + Math.random() * 2.6;
+        m.userData = {
+          v: new THREE.Vector3(Math.cos(th) * pow + (Math.random() - .5) * .6, base ? .4 : .9 + Math.random() * 2.6, Math.sin(th) * pow + (Math.random() - .5) * .6),
+          w: new THREE.Vector3((Math.random() - .5) * 20, (Math.random() - .5) * 20, (Math.random() - .5) * 20),
+          landed: false, flat: null
+        };
+        m.castShadow = true; scene.add(m); shards.push(m);
+      }
+      // a burst of shards straight at the viewer; the first one hits the "screen"
+      const camP = camera.position.clone();
+      for (let i = 0; i < 20; i++) {
+        const hero = i === 0;
+        const m = new THREE.Mesh(shardGeo(hero ? .12 : .06 + Math.random() * .11), Math.random() < .45 ? wetMat : shardMat);
+        m.position.set(o.x + (Math.random() - .5) * .5, .5 + Math.random() * .9, o.z + .35);
+        const aim = camP.clone().add(new THREE.Vector3(hero ? .05 : (Math.random() - .5) * 2.6, hero ? .45 : (Math.random() - .5) * 1.6, 0));
+        m.userData = {
+          v: aim.sub(m.position).normalize().multiplyScalar(hero ? 8.5 : 7 + Math.random() * 6),
+          w: new THREE.Vector3((Math.random() - .5) * 16, (Math.random() - .5) * 16, (Math.random() - .5) * 16),
+          hero, delay: hero ? .04 : Math.random() * .18
+        };
+        m.visible = false; scene.add(m); flyers.push(m);
+      }
+      // the drink bursts out
+      drops.visible = true;
+      for (let i = 0; i < DN; i++) {
+        const th = Math.random() * TAU, rr = Math.sqrt(Math.random()) * .42, sp = .7 + Math.random() * 2.6;
+        dropData[i] = {
+          p: new THREE.Vector3(o.x + Math.cos(th) * rr, lb + Math.random() * (lt - lb), o.z + Math.sin(th) * rr),
+          v: new THREE.Vector3(Math.cos(th) * sp, .3 + Math.random() * 2.2, Math.sin(th) * sp),
+          s: .014 + Math.random() ** 2 * .05, rest: false
+        };
+      }
+      // and spreads into a puddle
+      for (let i = 0; i < 6; i++) {
+        const m = new THREE.Mesh(new THREE.CircleGeometry(1, 44), puddleMat);
+        const a = Math.random() * TAU, d = i ? .25 + Math.random() * .5 : 0;
+        m.rotation.x = -Math.PI / 2;
+        m.position.set(o.x + Math.cos(a) * d, .004 + i * .0006, o.z + Math.sin(a) * d * .7);
+        m.userData = { R: i ? .3 + Math.random() * .45 : .95, delay: i ? .08 + Math.random() * .3 : 0, sx: .75 + Math.random() * .55 };
+        m.scale.setScalar(.001); scene.add(m); puddles.push(m);
+      }
+    }
+
+    function update(dt) {
+      if (!active) return;
+      t += dt;
+      for (const m of flyers) {
+        const u = m.userData;
+        if (u.done || t < u.delay) continue;
+        m.visible = true;
+        u.v.y -= 1.2 * dt;
+        m.position.addScaledVector(u.v, dt);
+        m.rotation.x += u.w.x * dt; m.rotation.y += u.w.y * dt; m.rotation.z += u.w.z * dt;
+        toCam.subVectors(camera.position, m.position);
+        if (u.hero && toCam.length() < .95) {                  // smack into the lens
+          const n = m.position.clone().project(camera);
+          u.done = true; m.visible = false;
+          if (hitCb) { const cb = hitCb; hitCb = null; cb({ x: (n.x + 1) / 2 * innerWidth, y: (1 - n.y) / 2 * innerHeight }); }
+        } else if (toCam.length() < .3 || toCam.dot(u.v) < 0) { u.done = true; m.visible = false; }
+      }
+      for (const m of shards) {
+        const u = m.userData;
+        if (u.flat) { m.quaternion.slerp(u.flat, Math.min(1, dt * 10)); if (!u.landed) continue; }
+        if (u.landed) {                                     // sliding to a stop on the table
+          m.position.x += u.v.x * dt; m.position.z += u.v.z * dt; u.v.multiplyScalar(Math.max(0, 1 - dt * 6));
+          continue;
+        }
+        u.v.y -= GRAV * dt; m.position.addScaledVector(u.v, dt);
+        m.rotation.x += u.w.x * dt; m.rotation.y += u.w.y * dt; m.rotation.z += u.w.z * dt;
+        if (m.position.y < .012) {
+          m.position.y = .012;
+          if (Math.abs(u.v.y) < 1.1) {                      // lands: settle flat, keep a little slide
+            u.landed = true; u.v.y = 0; u.v.x *= .4; u.v.z *= .4;
+            u.flat = flat.clone().setFromEuler(tmpE.set(-Math.PI / 2, 0, Math.random() * TAU));
+          } else { u.v.y *= -.3; u.v.x *= .55; u.v.z *= .55; u.w.multiplyScalar(.5); }
+        }
+      }
+      dropData.forEach((d, i) => {
+        if (!d.rest) { d.v.y -= GRAV * dt; d.p.addScaledVector(d.v, dt); if (d.p.y <= .006) { d.p.y = .006; d.rest = true; } }
+        dummy.position.copy(d.p); dummy.rotation.set(0, 0, 0);
+        if (d.rest) dummy.scale.set(d.s * 1.9, d.s * .18, d.s * 1.9); else dummy.scale.setScalar(d.s);
+        dummy.updateMatrix(); drops.setMatrixAt(i, dummy.matrix);
+      });
+      drops.instanceMatrix.needsUpdate = true;
+      for (const m of puddles) {
+        const u = m.userData, k = THREE.MathUtils.clamp((t - u.delay) / 1.2, 0, 1), e = 1 - Math.pow(1 - k, 3);
+        m.scale.set(u.R * e * u.sx, u.R * e, 1);
+      }
+    }
+    return { start, update, set onHit(f) { hitCb = f; } };
+  })();
 
   /* ---- post ---- */
   const composer = new EffectComposer(renderer);
@@ -1079,9 +1529,13 @@ function buildScene(renderer) {
   const tweens = new Set();
   const tween = (dur, fn) => new Promise(res => tweens.add({ t: 0, dur: Math.max(dur, .01), fn, res }));
 
-  async function pourFrom(src, { sign, mouth, angle, srcTo, tgtTo, color, onK }) {
+  // Pours srcTo worth of the source into the target: whatever leaves the bottle arrives in the glass.
+  async function pourFrom(src, { sign, mouth, angle, srcTo, color, onK }) {
     const home = src.home.clone();
-    const srcFrom = src.level, tgtFrom = target.level;
+    const srcVol0 = src.vol(src.level), tgtVol0 = target.vol(target.level);
+    const total = srcVol0 - src.vol(srcTo);
+    const flow = k => .5 - .5 * Math.cos(Math.PI * k);           // poured share: slow start, steady, tapering end
+    const rate = k => Math.sin(Math.PI * k);                       // its slope (0..1) = how hard it runs
     const posFor = a => mouth.clone().sub(src.anchor.position.clone().applyAxisAngle(Z, a));
     const a0 = sign * angle, a1 = sign * (angle + .28);
     const start0 = posFor(a0);
@@ -1090,17 +1544,20 @@ function buildScene(renderer) {
       src.group.position.lerpVectors(home, start0, e);
     });
     streamMat.color.copy(color); streamMat.emissive.copy(color);
+    const snd = SFX.pour(src === bottle);
     pour.active = true; pour.src = src; pour.sign = sign;
     target.fizzBase = 1; target.fizz = Math.max(target.fizz, .6);
     await tween(2.8 * SPEED, k => {
       const a = a0 + (a1 - a0) * k;
       src.group.rotation.z = a; src.tilt = Math.abs(a); src.group.position.copy(posFor(a));
-      src.level = srcFrom + (srcTo - srcFrom) * k;
-      target.level = tgtFrom + (tgtTo - tgtFrom) * ease(k);
-      pour.r = .004 + .042 * Math.min(1, k * 7, (1 - k) * 7);
-      onK && onK(k);
+      const poured = total * flow(k);
+      src.level = src.levelFor(srcVol0 - poured);
+      target.level = target.levelFor(tgtVol0 + poured);
+      pour.r = .005 + .04 * Math.sqrt(rate(k));
+      snd.update(rate(k), target.level);
+      onK && onK(flow(k));
     });
-    pour.active = false;
+    pour.active = false; snd.stop();
     const end = posFor(a1);
     await tween(1.0 * SPEED, k => {
       const e = ease(k), a = a1 * (1 - e);
@@ -1113,7 +1570,7 @@ function buildScene(renderer) {
     layout,
     async pourSprite() {
       haloGoal.on = 0; shot = 'sprite';
-      await pourFrom(bottle, { sign: -1, mouth: new THREE.Vector3(-.28, 2.2, 0), angle: 1.82, srcTo: .16, tgtTo: .5, color: COL.sprite });
+      await pourFrom(bottle, { sign: -1, mouth: new THREE.Vector3(-.28, 2.2, 0), angle: 1.82, srcTo: .06, color: COL.sprite });
       target.fizzBase = .7; shot = 'idle';
       haloGoal.v = lean; haloGoal.color.setRGB(1.1, .35, 2.8); haloGoal.on = 1;
     },
@@ -1121,9 +1578,9 @@ function buildScene(renderer) {
       haloGoal.on = 0; shot = 'lean';
       const from = target.liquid.material.color.clone();
       await pourFrom(lean, {
-        sign: 1, mouth: new THREE.Vector3(.3, 2.08, 0), angle: 1.72, srcTo: .03, tgtTo: .84, color: COL.lean,
+        sign: 1, mouth: new THREE.Vector3(.28, 2.1, 0), angle: 1.82, srcTo: .02, color: COL.lean,
         onK: k => {
-          const c = from.clone().lerp(COL.mix, smooth(k, .05, .9));
+          const c = from.clone().lerp(COL.mix, smooth(k, 0, .85));
           target.liquid.material.color.copy(c); target.liquid.material.emissive.copy(c);
         }
       });
@@ -1135,11 +1592,24 @@ function buildScene(renderer) {
     },
     async finale() {
       target.fizzBase = 1.2; shot = 'finale';
-      await tween(1.7 * SPEED, k => {
+      await tween(1.2 * SPEED, k => {
         const e = ease(k);
         glow.intensity = 2.2 * e; target.liquid.material.emissiveIntensity = .16 + .3 * e;
         bloom.strength = .55 + .2 * e;
       });
+      // it trembles… and gives
+      await tween(.6, k => {
+        target.group.rotation.z = Math.sin(k * 70) * .03 * k;
+        target.group.position.x = target.home.x + Math.sin(k * 53) * .015 * k;
+      });
+      target.group.rotation.z = 0; target.group.position.copy(target.home);
+      const hit = new Promise(r => { shatter.onHit = r; });
+      shatter.start(); SFX.shatter(); shakeAmt = .14; glow.intensity = 3;
+      if (navigator.vibrate) navigator.vibrate([20, 30, 70]);
+      tween(2.5, k => { glow.intensity = 3 * (1 - k) + .4 * k; });
+      const at = await Promise.race([hit, new Promise(r => setTimeout(() => r(null), 1100))]);
+      shakeAmt = .24; if (navigator.vibrate) navigator.vibrate(45);
+      return at;
     }
   };
 
@@ -1186,18 +1656,20 @@ function buildScene(renderer) {
       v.update(dt, t);
     });
     updateStream(dt);
+    shatter.update(dt);
     props.update(dt, t);
+    updateRoomLights(dt, t);
 
     halo.position.x += (haloGoal.v.home.x - halo.position.x) * .12;
     halo.position.z += (haloGoal.v.home.z - halo.position.z) * .12;
     halo.material.color.lerp(haloGoal.color, .1);
     const pulse = .5 + .5 * Math.sin(t * 3.2);
-    halo.material.opacity += ((haloGoal.on ? .35 + .4 * pulse : 0) - halo.material.opacity) * .12;
+    halo.material.opacity += ((haloGoal.on ? .22 + .3 * pulse : 0) - halo.material.opacity) * .12;
     halo.scale.setScalar(1 + .05 * pulse);
 
     const p = dust.geometry.attributes.position;
     for (let i = 0; i < N; i++) {
-      let y = p.getY(i) + dt * .12 * dSpd[i]; if (y > 8) y = 0;
+      let y = p.getY(i) + dt * .07 * dSpd[i]; if (y > 5) y = 0;
       p.setY(i, y); p.setX(i, p.getX(i) + Math.sin(t * .4 + i) * dt * .04);
     }
     p.needsUpdate = true;
@@ -1209,6 +1681,7 @@ function buildScene(renderer) {
     camPos.y += (view.pos.y - my * par * .5 - camPos.y) * kc;
     camPos.z += (view.pos.z - camPos.z) * kc;
     look.lerp(view.target, kc);
+    if (shakeAmt > .001) { camPos.x += (Math.random() - .5) * shakeAmt; camPos.y += (Math.random() - .5) * shakeAmt; shakeAmt *= Math.pow(.02, dt); }
     camera.lookAt(look);
     composer.render();
   });

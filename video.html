@@ -1,180 +1,324 @@
 <!doctype html>
-<html lang="cs">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SXRE – video</title>
-<meta name="theme-color" content="#3a0c78">
+<title>SXS – video</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2730%27 fill=%27%23111%27/%3E%3Ccircle cx=%2732%27 cy=%2736%27 r=%2716%27 fill=%27%237b1fe0%27/%3E%3C/svg%3E">
+<meta name="theme-color" content="#000000">
 <script>
-  // Na video se jde jen přes namíchání na úvodní stránce.
-  if (sessionStorage.getItem('sxre-mixed') !== '1') location.replace('index.html');
+  // The video is only reachable by mixing on the first page.
+  if (sessionStorage.getItem('sxs-mixed') !== '1') location.replace('index.html');
+
+  /* ============ Language (CZ / EN) ============ */
+  window.SXS = (() => {
+    const dict = {
+      cs: {
+        title: 'SXS – video', back: 'SXS – zpět na úvod', sound: 'Klepni pro zvuk',
+        play: 'Přehrát', pause: 'Pozastavit', mute: 'Ztlumit', unmute: 'Zapnout zvuk', fullscreen: 'Celá obrazovka',
+        replay: 'Pustit znovu', again: 'Namíchat znovu', seek: 'Posun ve videu',
+        missing: 'Video se nepodařilo načíst. Zkus stránku obnovit.', langLabel: 'Jazyk'
+      },
+      en: {
+        title: 'SXS – video', back: 'SXS – back to the start', sound: 'Tap for sound',
+        play: 'Play', pause: 'Pause', mute: 'Mute', unmute: 'Unmute', fullscreen: 'Full screen',
+        replay: 'Play again', again: 'Mix it again', seek: 'Seek',
+        missing: 'The video didn’t load. Try reloading the page.', langLabel: 'Language'
+      }
+    };
+    const S = {
+      lang: localStorage.getItem('sxs-lang') || 'en',
+      t(k) { return dict[S.lang][k] ?? dict.en[k]; },
+      apply() {
+        document.documentElement.lang = S.lang; document.title = S.t('title');
+        document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = S.t(el.dataset.i18n); });
+        document.querySelectorAll('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', S.t(el.dataset.i18nAria)));
+        document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === S.lang)));
+      },
+      set(l) { S.lang = l; localStorage.setItem('sxs-lang', l); S.apply(); }
+    };
+    document.documentElement.lang = S.lang;
+    document.addEventListener('DOMContentLoaded', () => S.apply());
+    return S;
+  })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Sedgwick+Ave+Display&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Grenze+Gotisch:wght@700;900&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --ink: #07020c;
-    --lean: #7b1fe0;
-    --lean-deep: #2a0858;
-    --lean-soft: #b88cff;
-    --sprite: #43e27b;
-    --chalk: #f4ecff;
+  @font-face {
+    font-family: 'Rakeva';
+    src: local('Rakeva'), local('Rakeva Regular'), local('Rakeva-Regular'),
+         url('fonts/Rakeva.woff2') format('woff2'), url('fonts/Rakeva.otf') format('opentype'), url('fonts/Rakeva.ttf') format('truetype');
+    font-weight: 100 900;
+    font-display: swap;
   }
+  @property --lx { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
+  :root { --chalk: #eceef2; --muted: #9a9fa8; --lean: #7b1fe0; --lean-soft: #b88cff; }
   * { box-sizing: border-box; }
-  html, body { margin: 0; min-height: 100%; }
-  body {
-    min-height: 100vh; min-height: 100dvh;
-    display: grid; grid-template-rows: auto 1fr auto;
-    color: var(--chalk);
-    font-family: 'Bricolage Grotesque', system-ui, sans-serif;
-    -webkit-font-smoothing: antialiased;
-    background:
-      radial-gradient(ellipse 80% 60% at 50% 0%, rgba(184, 140, 255, .45), transparent 70%),
-      linear-gradient(#5a1bb8 0%, var(--lean) 30%, #3d0c86 70%, var(--lean-deep) 100%);
-    overflow-x: hidden;
-  }
-  /* Liquid top edge: the wipe from the first page lands here */
-  body::before {
-    content: ""; position: fixed; inset: 0 0 auto 0; height: 72px; z-index: 0; pointer-events: none;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 72' preserveAspectRatio='none'%3E%3Cpath fill='%239a52ff' d='M0 0H1200V18C1160 18 1150 64 1128 64S1100 22 1060 22 1010 40 990 40 960 14 900 14 860 70 836 70 806 26 760 26 700 48 676 48 650 12 590 12 548 58 524 58 494 20 440 20 392 38 370 38 344 16 296 16 262 66 236 66 206 24 160 24 118 44 96 44 70 18 0 18Z'/%3E%3C/svg%3E") top / 100% 100% no-repeat;
-    animation: settle 1.4s cubic-bezier(.2, .8, .2, 1) forwards;
-  }
-  @keyframes settle { to { transform: translateY(-100%); } }
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  body { color: var(--chalk); font-family: 'Bricolage Grotesque', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 
-  .bubbles { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-  .bubbles i {
-    position: absolute; bottom: -20px; left: var(--x);
-    width: var(--s); aspect-ratio: 1; border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.9), rgba(255,255,255,.15) 45%, rgba(255,255,255,.05) 70%);
-    box-shadow: inset 0 0 0 1px rgba(255,255,255,.35);
-    animation: rise var(--t) linear var(--d) infinite;
+  /* ---------- full-screen video ---------- */
+  #clip {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; background: #000; cursor: pointer;
   }
-  @keyframes rise {
-    0% { transform: translate(0, 0); opacity: 0; }
-    10% { opacity: 1; }
-    50% { transform: translate(var(--sw), -55vh); }
-    100% { transform: translate(0, -110vh); opacity: .6; }
-  }
+  /* phones held upright: show the whole 16:9 frame instead of cropping it hard */
+  @media (orientation: portrait) { #clip { object-fit: contain; } }
 
-  header, main, footer { position: relative; z-index: 1; }
-  header { display: flex; justify-content: center; padding: clamp(18px, 4vh, 40px) 20px 0; }
-  .tag {
-    margin: 0; font-family: 'Sedgwick Ave Display', cursive; font-weight: 400;
-    font-size: clamp(60px, 9vw, 116px); line-height: .9; transform: rotate(-5deg);
-    text-shadow:
-      2px 2px 0 var(--ink), -2px -2px 0 var(--ink), 2px -2px 0 var(--ink), -2px 2px 0 var(--ink),
-      6px 6px 0 var(--sprite);
+  /* arriving from the mix: the fog from the first page clears and the cracked glass fades */
+  .fog {
+    position: fixed; inset: 0; z-index: 20; pointer-events: none; opacity: 1;
+    transition: opacity 1.9s cubic-bezier(.4, 0, .2, 1);
+    background: radial-gradient(ellipse 80% 70% at 50% 50%, rgba(214, 216, 224, .74), rgba(150, 153, 166, .93));
   }
-  .tag a { color: inherit; text-decoration: none; }
+  .fog::before, .fog::after {
+    content: ""; position: absolute; inset: -20%;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .92 0 0 0 0 .93 0 0 0 0 .96 0 0 0 1.6 -.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E") center / cover no-repeat;   /* one big sheet: no tile seams */
+    opacity: .75; animation: fogDrift 16s ease-in-out infinite alternate;
+  }
+  .fog::after { opacity: .45; transform: scale(1.4) rotate(180deg); animation-duration: 23s; animation-direction: alternate-reverse; }
+  @keyframes fogDrift { from { transform: translate(-4%, 2%) scale(1.05); } to { transform: translate(5%, -3%) scale(1.15); } }
+  .crack { position: fixed; inset: 0; z-index: 21; pointer-events: none; opacity: .7; transition: opacity 2.6s .5s ease; }
+  .crack svg { display: block; width: 100%; height: 100%; }
+  .crack path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .crack .flash { opacity: .35; }
+  #clip { transition: filter 1.9s ease; }
+  body:not(.clear) #clip { filter: blur(18px) saturate(.35) brightness(1.25); }
+  body.clear .fog, body.clear .crack { opacity: 0; }
 
-  main { display: grid; place-items: center; padding: clamp(18px, 4vh, 40px) clamp(14px, 4vw, 48px); }
-  .frame {
-    position: relative; width: min(100%, 1100px, (100dvh - 280px) * 16 / 9);
-    min-width: min(100%, 320px);
-    transform: rotate(-.6deg);
-    animation: drop .9s .35s cubic-bezier(.2, .9, .25, 1.15) both;
-  }
-  @keyframes drop { from { opacity: 0; transform: translateY(-40px) rotate(-3deg); } }
-  .screen {
-    aspect-ratio: 16 / 9; width: 100%;
-    background: var(--ink);
-    border: 4px solid var(--ink);
-    border-radius: 6px;
-    box-shadow: 10px 10px 0 var(--sprite), 0 30px 80px rgba(7, 2, 12, .6);
-    overflow: hidden;
-  }
-  .screen video, .screen iframe { width: 100%; height: 100%; display: block; border: 0; background: var(--ink); }
-  /* duct tape corners */
-  .frame::before, .frame::after {
-    content: ""; position: absolute; width: 110px; height: 30px; z-index: 2;
-    background: rgba(244, 236, 255, .82);
-    box-shadow: 0 2px 6px rgba(0,0,0,.25);
-    clip-path: polygon(3% 0, 97% 4%, 100% 50%, 96% 100%, 2% 96%, 0 50%);
-  }
-  .frame::before { top: -12px; left: -28px; transform: rotate(-32deg); }
-  .frame::after { bottom: -10px; right: -26px; transform: rotate(-28deg); }
-  @media (max-width: 560px) {
-    .frame::before, .frame::after { width: 72px; height: 22px; }
-    .frame::before { left: -14px; }
-    .frame::after { right: -12px; }
-    .screen { box-shadow: 6px 6px 0 var(--sprite), 0 20px 50px rgba(7, 2, 12, .6); }
-  }
+  /* ---------- overlay UI (hides itself while watching) ---------- */
+  .ui { position: fixed; inset: 0; z-index: 5; pointer-events: none; transition: opacity .5s ease; }
+  .ui > * { pointer-events: auto; }
+  body.idle .ui { opacity: 0; }
+  body.idle { cursor: none; }
+  .ui::before, .ui::after { content: ""; position: fixed; left: 0; right: 0; height: 160px; pointer-events: none; }
+  .ui::before { top: 0; background: linear-gradient(rgba(0, 0, 0, .6), transparent); }
+  .ui::after { bottom: 0; background: linear-gradient(transparent, rgba(0, 0, 0, .7)); }
 
-  .empty {
-    display: none; height: 100%; place-items: center; text-align: center; padding: 24px;
-    color: var(--lean-soft); font-size: clamp(15px, 1.8vw, 19px); line-height: 1.45;
+  .top {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
   }
-  .screen.missing video { display: none; }
-  .screen.missing .empty { display: grid; }
+  .chrome {
+    position: relative; display: inline-block; text-decoration: none;
+    font-family: 'Rakeva', 'Grenze Gotisch', 'Old English Text MT', serif; font-weight: 900;
+    font-size: clamp(34px, 4.2vw, 56px); line-height: 1.1; letter-spacing: .03em;
+    background: linear-gradient(100deg, #2f3237 0%, #7d838c 10%, #eef1f5 19%, #9aa1aa 27%, #4a4e55 38%,
+      #cfd4da 49%, #ffffff 54%, #8b9199 62%, #3b3e44 75%, #c4c9cf 88%, #575b62 100%);
+    background-size: 280% 100%; background-position: var(--lx) 50%;
+    -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 0 #000) drop-shadow(0 8px 18px rgba(0, 0, 0, .8));
+    transition: --lx .5s cubic-bezier(.2, .8, .2, 1);
+  }
+  .lang {
+    display: flex; gap: 2px; padding: 3px; border-radius: 999px;
+    background: rgba(10, 9, 12, .6); border: 1px solid rgba(200, 205, 212, .25);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  }
+  .lang button {
+    font: 700 12px/1 'Bricolage Grotesque', sans-serif; letter-spacing: .06em;
+    color: var(--muted); background: none; border: 0; padding: 7px 10px; border-radius: 999px; cursor: pointer;
+  }
+  .lang button[aria-pressed="true"] { color: #0a0a0c; background: linear-gradient(180deg, #f2f4f7, #a8aeb6); }
 
-  footer { display: flex; justify-content: center; padding: 0 20px max(24px, env(safe-area-inset-bottom)); }
-  .again {
-    display: inline-flex; align-items: center; gap: 10px;
-    padding: 12px 22px; border-radius: 999px;
-    font: 600 16px/1 'Bricolage Grotesque', sans-serif;
-    color: var(--chalk); text-decoration: none;
-    border: 2px solid var(--chalk);
-    background: rgba(7, 2, 12, .35);
-    transition: background .2s, color .2s;
+  .bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 1;
+    display: flex; align-items: center; gap: 6px;
+    padding: 0 max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   }
-  .again:hover { background: var(--chalk); color: var(--lean-deep); }
-  .again:focus-visible { outline: 3px solid var(--sprite); outline-offset: 3px; }
+  .icon {
+    display: grid; place-items: center; width: 44px; height: 44px; flex: none;
+    color: var(--chalk); background: none; border: 0; border-radius: 50%; cursor: pointer;
+  }
+  .icon:hover { background: rgba(255, 255, 255, .1); }
+  .icon svg { width: 22px; height: 22px; fill: currentColor; }
+  .icon:focus-visible, .lang button:focus-visible, .pill:focus-visible, .seek:focus-visible { outline: 2px solid var(--chalk); outline-offset: 2px; }
+  .seek { flex: 1; height: 28px; display: flex; align-items: center; cursor: pointer; touch-action: none; }
+  .seek .track { position: relative; width: 100%; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .22); transition: height .15s; }
+  .seek:hover .track { height: 5px; }
+  .seek .fill { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: inherit; background: linear-gradient(90deg, #8b9199, #fff); }
+  .time { min-width: 4.6em; text-align: right; font: 600 13px/1 'Bricolage Grotesque', sans-serif; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+  /* "tap for sound" – only when the browser forced a muted start */
+  .pill {
+    position: fixed; left: 50%; bottom: max(76px, calc(env(safe-area-inset-bottom) + 70px)); transform: translateX(-50%);
+    z-index: 6; display: none; align-items: center; gap: 10px;
+    padding: 12px 20px; border-radius: 999px; cursor: pointer;
+    font: 700 15px/1 'Bricolage Grotesque', sans-serif; color: #0a0a0c;
+    background: linear-gradient(180deg, #f6f7f9, #aab0b8); border: 0;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .5);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  .pill svg { width: 18px; height: 18px; fill: currentColor; }
+  body.muted-start .pill { display: inline-flex; }
+  @keyframes pulse { 50% { transform: translateX(-50%) scale(1.05); } }
+
+  /* end screen */
+  .end {
+    position: fixed; inset: 0; z-index: 7; display: none; place-content: center; justify-items: center; gap: 14px;
+    background: radial-gradient(ellipse at center, rgba(40, 14, 70, .55), rgba(0, 0, 0, .85) 70%);
+  }
+  body.ended .end { display: grid; }
+  .end .big { font-size: clamp(90px, 18vw, 220px); }
+  .end .row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+  .btn { padding: 13px 22px; border-radius: 999px; text-decoration: none; cursor: pointer; font: 700 16px/1 'Bricolage Grotesque', sans-serif; }
+  .btn.primary { color: #0a0a0c; background: linear-gradient(180deg, #f6f7f9, #aab0b8); border: 0; }
+  .btn.ghost { color: var(--chalk); background: rgba(6, 6, 8, .5); border: 2px solid #8b9199; }
+  .btn:focus-visible { outline: 3px solid var(--lean-soft); outline-offset: 3px; }
+
+  .error { position: fixed; inset: 0; z-index: 8; display: none; place-items: center; padding: 24px; text-align: center; color: var(--muted); }
+  body.missing .error { display: grid; }
 
   @media (prefers-reduced-motion: reduce) {
-    .bubbles { display: none; }
-    body::before, .frame { animation-duration: .01s; animation-delay: 0s; }
+    .fog::before, .fog::after { animation: none; }
+    .pill { animation: none; }
   }
 </style>
 </head>
 <body>
-  <div class="bubbles" aria-hidden="true"></div>
+  <!-- no autoplay attribute: playback starts from script once the fog clears -->
+  <video id="clip" src="sxre.mp4" playsinline preload="auto"></video>
+  <div class="fog" aria-hidden="true"></div>
+  <div class="crack" id="crack" aria-hidden="true"></div>
 
-  <header>
-    <h1 class="tag"><a href="index.html" aria-label="SXRE – zpět na úvod">SXRE</a></h1>
-  </header>
-
-  <main>
-    <div class="frame">
-      <div class="screen" id="screen">
-        <!--
-          VIDEO: nahraj soubor do složky video/ jako sxre.mp4 (případně uprav src níže).
-          Pro YouTube místo <video> vlož:
-          <iframe src="https://www.youtube-nocookie.com/embed/VIDEO_ID?autoplay=1&rel=0"
-                  title="SXRE" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
-        -->
-        <video id="clip" controls playsinline autoplay preload="metadata">
-          <source src="video/sxre.mp4" type="video/mp4">
-        </video>
-        <div class="empty"><p>Video dorazí brzo. Mezitím si to namíchej znovu.</p></div>
-      </div>
+  <div class="ui">
+    <div class="top">
+      <a href="index.html" class="chrome" data-i18n-aria="back">SXS</a>
+      <nav class="lang" data-i18n-aria="langLabel">
+        <button type="button" data-lang="cs">CZ</button>
+        <button type="button" data-lang="en">EN</button>
+      </nav>
     </div>
-  </main>
+    <div class="bar">
+      <button class="icon" id="playBtn" type="button" data-i18n-aria="pause">
+        <svg viewBox="0 0 24 24" id="playIcon"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+      </button>
+      <button class="icon" id="muteBtn" type="button" data-i18n-aria="mute">
+        <svg viewBox="0 0 24 24" id="muteIcon"></svg>
+      </button>
+      <div class="seek" id="seek" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-i18n-aria="seek">
+        <div class="track"><div class="fill" id="fill"></div></div>
+      </div>
+      <span class="time" id="time">0:00</span>
+      <button class="icon" id="fsBtn" type="button" data-i18n-aria="fullscreen">
+        <svg viewBox="0 0 24 24"><path d="M4 4h6v2H6v4H4V4zm10 0h6v6h-2V6h-4V4zM4 14h2v4h4v2H4v-6zm14 0h2v6h-6v-2h4v-4z"/></svg>
+      </button>
+    </div>
+  </div>
 
-  <footer>
-    <a class="again" href="index.html" id="again">Namíchat znovu</a>
-  </footer>
+  <button class="pill" id="soundPill" type="button">
+    <svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 5V4L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
+    <span data-i18n="sound"></span>
+  </button>
+
+  <section class="end" aria-live="polite">
+    <span class="chrome big">SXS</span>
+    <div class="row">
+      <button class="btn primary" id="replay" type="button" data-i18n="replay"></button>
+      <a class="btn ghost" href="index.html" id="again" data-i18n="again"></a>
+    </div>
+  </section>
+
+  <div class="error"><p data-i18n="missing"></p></div>
 
 <script>
-  // Bubbles rising through the "drink"
-  const box = document.querySelector('.bubbles');
-  for (let i = 0; i < 38; i++) {
-    const b = document.createElement('i');
-    const s = 4 + Math.random() * 18;
-    b.style.cssText = `--x:${Math.random() * 100}%;--s:${s}px;--t:${7 + Math.random() * 9}s;--d:${-Math.random() * 14}s;--sw:${(Math.random() - .5) * 60}px`;
-    box.appendChild(b);
+  const v = document.getElementById('clip');
+  const body = document.body;
+  const ICON = {
+    pause: '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>',
+    play: '<path d="M7 4v16l13-8z"/>',
+    sound: '<path d="M4 9v6h4l5 5V4L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/>',
+    muted: '<path d="M4 9v6h4l5 5V4L8 9H4zm12.6 3 2.7-2.7-1.4-1.4-2.7 2.7-2.7-2.7-1.4 1.4 2.7 2.7-2.7 2.7 1.4 1.4 2.7-2.7 2.7 2.7 1.4-1.4z"/>'
+  };
+  document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => { SXS.set(b.dataset.lang); sync(); }));
+
+  /* ---- intro: same cracked glass + fog as the first page, then it clears and the video rolls ---- */
+  document.getElementById('crack').innerHTML = sessionStorage.getItem('sxs-crack') || '';
+  function startVideo() {
+    // with sound if the browser allows, otherwise muted + "tap for sound"
+    v.muted = false;
+    v.play().catch(() => {
+      v.muted = true;
+      body.classList.add('muted-start');
+      v.play().catch(() => {});
+    });
   }
+  setTimeout(() => {
+    body.classList.add('clear');
+    startVideo();
+    setTimeout(() => sessionStorage.removeItem('sxs-crack'), 3000);
+  }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 250);
+  // leaving the page always stops playback (also when it is kept in the back/forward cache)
+  addEventListener('pagehide', () => v.pause());
+  const unmute = () => { v.muted = false; body.classList.remove('muted-start'); if (v.paused && !v.ended) v.play(); sync(); };
+  document.getElementById('soundPill').addEventListener('click', e => { e.stopPropagation(); unmute(); });
 
-  // Show a friendly placeholder until the video file exists
-  const clip = document.getElementById('clip');
-  const screen = document.getElementById('screen');
-  const src = clip.querySelector('source');
-  if (src) src.addEventListener('error', () => screen.classList.add('missing'));
+  /* ---- controls ---- */
+  const togglePlay = () => { if (v.paused || v.ended) { body.classList.remove('ended'); v.play(); } else v.pause(); };
+  v.addEventListener('click', () => { body.classList.contains('muted-start') ? unmute() : togglePlay(); });
+  document.getElementById('playBtn').addEventListener('click', togglePlay);
+  document.getElementById('muteBtn').addEventListener('click', () => { v.muted ? unmute() : (v.muted = true); sync(); });
+  document.getElementById('fsBtn').addEventListener('click', () => {
+    const el = document.documentElement;
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+    else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();      // iPhone Safari
+  });
+  document.getElementById('replay').addEventListener('click', () => { body.classList.remove('ended'); v.currentTime = 0; v.play(); });
+  document.getElementById('again').addEventListener('click', () => sessionStorage.removeItem('sxs-mixed'));
 
-  // Try autoplay with sound; browsers may block it, then the controls take over
-  clip.play && clip.play().catch(() => {});
+  const seek = document.getElementById('seek');
+  const seekTo = x => { const r = seek.getBoundingClientRect(); if (v.duration) v.currentTime = Math.min(1, Math.max(0, (x - r.left) / r.width)) * v.duration; };
+  seek.addEventListener('pointerdown', e => {
+    seek.setPointerCapture(e.pointerId); seekTo(e.clientX);
+    const move = ev => seekTo(ev.clientX);
+    seek.addEventListener('pointermove', move);
+    seek.addEventListener('pointerup', () => seek.removeEventListener('pointermove', move), { once: true });
+  });
+  seek.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') { v.currentTime = Math.min(v.duration, v.currentTime + 5); e.preventDefault(); }
+    if (e.key === 'ArrowLeft') { v.currentTime = Math.max(0, v.currentTime - 5); e.preventDefault(); }
+  });
+  addEventListener('keydown', e => {
+    if (e.target.closest('button, a, [role=slider]')) return;
+    if (e.key === ' ' || e.key === 'k') { togglePlay(); e.preventDefault(); }
+    if (e.key === 'm') { v.muted ? unmute() : (v.muted = true); sync(); }
+    if (e.key === 'f') document.getElementById('fsBtn').click();
+  });
 
-  document.getElementById('again').addEventListener('click', () => sessionStorage.removeItem('sxre-mixed'));
+  const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  function sync() {
+    document.getElementById('playIcon').innerHTML = v.paused ? ICON.play : ICON.pause;
+    document.getElementById('playBtn').setAttribute('aria-label', SXS.t(v.paused ? 'play' : 'pause'));
+    document.getElementById('muteIcon').innerHTML = v.muted ? ICON.muted : ICON.sound;
+    document.getElementById('muteBtn').setAttribute('aria-label', SXS.t(v.muted ? 'unmute' : 'mute'));
+  }
+  ['play', 'pause', 'volumechange'].forEach(ev => v.addEventListener(ev, () => { sync(); wake(); }));
+  v.addEventListener('timeupdate', () => {
+    const p = v.duration ? v.currentTime / v.duration * 100 : 0;
+    document.getElementById('fill').style.width = p + '%';
+    seek.setAttribute('aria-valuenow', Math.round(p));
+    document.getElementById('time').textContent = fmt(v.currentTime) + (v.duration ? ' / ' + fmt(v.duration) : '');
+  });
+  v.addEventListener('ended', () => { body.classList.add('ended'); wake(); });
+  v.addEventListener('error', () => body.classList.add('missing'));
+
+  /* ---- UI fades out while the video plays; any movement brings it back ---- */
+  let idleTimer;
+  function wake() {
+    body.classList.remove('idle'); clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => { if (!v.paused) body.classList.add('idle'); }, 2600);
+  }
+  ['pointermove', 'pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, wake, { passive: true }));
+  wake(); sync();
+
+  /* ---- silver logo reflection follows the pointer / phone tilt ---- */
+  const setShine = k => document.querySelectorAll('.chrome').forEach(el => el.style.setProperty('--lx', (15 + k * 70).toFixed(1) + '%'));
+  addEventListener('pointermove', e => setShine(e.clientX / innerWidth));
+  addEventListener('deviceorientation', e => { if (e.gamma != null) setShine(Math.min(1, Math.max(0, (e.gamma + 30) / 60))); });
 </script>
 </body>
 </html>
