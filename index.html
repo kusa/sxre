@@ -112,10 +112,99 @@
   .wipe svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 72px; }
   .wipe.go { transform: translateY(0); transition: transform 1.25s cubic-bezier(.65, 0, .3, 1); }
 
+  /* logo sprays on only once the loader is gone */
+  body:not(.ready) .tag, body:not(.ready) .drip { animation-play-state: paused; }
+  body.dropping .tag-wrap, body.dropping .hud { opacity: 0; transition: opacity .4s; }
+
+  /* ---------- Loader: a cup filling up ---------- */
+  .loader {
+    position: fixed; inset: 0; z-index: 20;
+    display: grid; place-content: center; justify-items: center; gap: 26px; padding: 24px;
+    background: radial-gradient(ellipse at 50% 42%, #2c0d4e 0%, var(--night) 62%, var(--ink) 100%);
+    transition: opacity .6s ease, visibility .6s;
+  }
+  .loader.done { opacity: 0; visibility: hidden; }
+  .cup { width: clamp(96px, 15vw, 140px); height: auto; overflow: visible; }
+  .cup .wave { animation: slosh 1.6s linear infinite; }
+  .cup .bub { animation: bub 1.8s ease-in infinite; opacity: 0; }
+  .cup .bub:nth-child(2) { animation-delay: .5s; } .cup .bub:nth-child(3) { animation-delay: 1s; } .cup .bub:nth-child(4) { animation-delay: 1.3s; }
+  @keyframes slosh { to { transform: translateX(-60px); } }
+  @keyframes bub { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: .9; } 100% { transform: translateY(-90px); opacity: 0; } }
+  .loader-line {
+    margin: 0; min-height: 1.4em; max-width: 26ch; text-align: center;
+    font-size: clamp(17px, 2.3vw, 23px); font-weight: 600; line-height: 1.35; color: var(--chalk);
+  }
+  .loader-line.swap { animation: lineIn .4s cubic-bezier(.2, .8, .2, 1); }
+  @keyframes lineIn { from { opacity: 0; transform: translateY(10px) rotate(-1.5deg); } }
+
+  /* ---------- Release drop: text flies in from the back ---------- */
+  .drop {
+    position: fixed; inset: 0; z-index: 8;
+    display: grid; place-items: center; padding: 24px;
+    perspective: 900px; cursor: pointer;
+    background: radial-gradient(ellipse at 50% 50%, rgba(70, 16, 140, .55) 0%, rgba(7, 2, 12, .93) 72%);
+    opacity: 0; transition: opacity .5s ease;
+  }
+  .drop[hidden] { display: none; }
+  .drop.on { opacity: 1; }
+  .drop-stage {
+    display: grid; justify-items: center; gap: clamp(4px, 1.4vh, 14px);
+    text-align: center; transform-style: preserve-3d;
+  }
+  .fly { margin: 0; opacity: 0; transform: translateZ(-2600px); }
+  .drop.on .fly { animation: flyIn 1s cubic-bezier(.16, 1, .3, 1) forwards; }
+  .drop.on .f1 { animation-delay: .1s; }
+  .drop.on .f2 { animation-delay: .5s; animation-duration: .85s; }
+  .drop.on .f3 { animation-delay: 1.25s; }
+  .drop.on .f4 { animation-delay: 1.65s; }
+  @keyframes flyIn {
+    0%   { opacity: 0; transform: translateZ(-2600px) rotateX(32deg) rotateZ(-10deg); filter: blur(16px); }
+    55%  { opacity: 1; filter: blur(0); }
+    78%  { transform: translateZ(90px) rotateX(-4deg) rotateZ(1deg); }
+    100% { opacity: 1; transform: none; filter: none; }
+  }
+  .drop-kicker { font-size: clamp(20px, 3.2vw, 36px); font-weight: 600; color: var(--lean-soft); }
+  .drop-stage h2 { margin: clamp(10px, 3.5vh, 36px) 0 clamp(4px, 1.5vh, 14px); }
+  .drop-tag {
+    display: inline-block; transform: rotate(-5deg);
+    font-family: 'Sedgwick Ave Display', cursive; font-weight: 400;
+    font-size: clamp(120px, 27vw, 360px); line-height: .82; color: var(--chalk);
+    text-shadow:
+      3px 3px 0 var(--ink), -3px -3px 0 var(--ink), 3px -3px 0 var(--ink), -3px 3px 0 var(--ink),
+      clamp(7px, 1vw, 14px) clamp(7px, 1vw, 14px) 0 var(--sprite),
+      0 0 70px rgba(155, 77, 255, .95);
+  }
+  .drop-title {
+    font-size: clamp(30px, 6.4vw, 84px); font-weight: 800; line-height: 1; letter-spacing: -.015em;
+    color: #fff; text-shadow: 0 0 30px rgba(184, 140, 255, .7);
+  }
+  .drop-line { font-size: clamp(16px, 2vw, 22px); color: var(--muted); }
+  .drop-skip {
+    position: fixed; left: 0; right: 0; bottom: max(22px, 5vh); margin: 0; text-align: center;
+    font-size: 14px; color: var(--muted); opacity: 0;
+  }
+  .drop.on .drop-skip { animation: fadeIn .6s 2.4s forwards; }
+  @keyframes fadeIn { to { opacity: .8; } }
+  @keyframes fadeOnly { from { opacity: 0; transform: none; } to { opacity: 1; transform: none; } }
+  .drop.impact .drop-stage { animation: impact .42s cubic-bezier(.3, .7, .3, 1); }
+  @keyframes impact {
+    0% { transform: scale(1.04); } 20% { transform: translate(-9px, 6px); } 40% { transform: translate(8px, -5px); }
+    60% { transform: translate(-5px, 3px); } 80% { transform: translate(3px, -2px); } 100% { transform: none; }
+  }
+  .drop.impact::after {
+    content: ""; position: fixed; inset: 0; pointer-events: none;
+    background: radial-gradient(circle at 50% 48%, rgba(244, 236, 255, .45), transparent 55%);
+    animation: flash .5s ease-out forwards;
+  }
+  @keyframes flash { from { opacity: 1; } to { opacity: 0; } }
+
   .fallback { position: fixed; inset: 0; display: none; place-items: center; padding: 24px; text-align: center; }
   .no-gl .fallback { display: grid; }
 
   @media (prefers-reduced-motion: reduce) {
+    .cup .wave, .cup .bub { animation: none; }
+    .drop.on .fly { animation: fadeOnly .5s forwards; }
+    .drop.impact .drop-stage, .drop.impact::after { animation: none; }
     .tag, .drip { animation-duration: .01s; animation-delay: 0s; }
     .wipe.go { transition-duration: .3s; }
   }
@@ -140,6 +229,70 @@
 </style>
 </head>
 <body>
+  <div class="loader" id="loader" role="status" aria-live="polite">
+    <svg class="cup" viewBox="0 0 120 150" aria-hidden="true">
+      <defs>
+        <clipPath id="cupClip"><path d="M23 12 H97 L88 140 H32 Z"/></clipPath>
+      </defs>
+      <g clip-path="url(#cupClip)">
+        <g id="loaderLiquid" transform="translate(0 140)">
+          <path class="wave" id="loaderWave" fill="#8fe8a6"
+                d="M-60 0 Q-45 -7 -30 0 T0 0 T30 0 T60 0 T90 0 T120 0 T150 0 T180 0 V160 H-60 Z"/>
+        </g>
+        <g fill="rgba(255,255,255,.85)">
+          <circle class="bub" cx="48" cy="132" r="2.5"/>
+          <circle class="bub" cx="64" cy="134" r="1.8"/>
+          <circle class="bub" cx="76" cy="130" r="2.2"/>
+          <circle class="bub" cx="56" cy="136" r="1.5"/>
+        </g>
+      </g>
+      <line x1="80" y1="-6" x2="60" y2="128" stroke="#43e27b" stroke-width="5" stroke-linecap="round"/>
+      <path d="M23 12 H97 L88 140 H32 Z" fill="rgba(255,255,255,.05)" stroke="#f4ecff" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M30 22 L37 128" stroke="rgba(255,255,255,.35)" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    <p class="loader-line" id="loaderLine">Chladím Sprite…</p>
+  </div>
+  <script>
+    // Loader runs before three.js arrives; the scene calls window.sxreLoaded() once it has drawn.
+    (() => {
+      const lines = [
+        'Ladím beat na 808…', 'Leštím řetěz…', 'Počítám prachy. Dvakrát.', 'Hledám zapalovač…',
+        'Rozmotávám řetěz…', 'Utírám stůl. Jako fakt ne.', 'Sypu drobky na stůl…', 'Píšu mámě, že přijdu pozdě…',
+        'Nahrávám flow…', 'Dávám tomu ještě jeden take…', 'Vyklepávám popelník… ne, nechám to tak.'
+      ].sort(() => Math.random() - .5);
+      const loader = document.getElementById('loader');
+      const line = document.getElementById('loaderLine');
+      const liquid = document.getElementById('loaderLiquid');
+      const wave = document.getElementById('loaderWave');
+      const green = [143, 232, 166], purple = [180, 138, 255];
+      const t0 = performance.now();
+      let p = 0, ready = false, i = -1;
+      const next = () => {
+        i = (i + 1) % lines.length; line.textContent = lines[i];
+        line.classList.remove('swap'); void line.offsetWidth; line.classList.add('swap');
+      };
+      const timer = setInterval(next, 1300);
+      const slow = setTimeout(() => {
+        if (!ready) { clearInterval(timer); line.textContent = 'Internet si dává pauzu. Zkus stránku obnovit.'; }
+      }, 25000);
+      (function tick() {
+        p += ((ready ? 1 : .9) - p) * (ready ? .14 : .012);
+        liquid.setAttribute('transform', `translate(0 ${140 - p * 120})`);
+        const k = Math.min(1, Math.max(0, (p - .35) / .4));                 // Sprite first, then it turns purple
+        wave.setAttribute('fill', `rgb(${green.map((g, j) => Math.round(g + (purple[j] - g) * k))})`);
+        if (ready && p > .985) {
+          clearInterval(timer); clearTimeout(slow);
+          line.textContent = 'Hotovo. Nalej si.'; line.classList.remove('swap'); void line.offsetWidth; line.classList.add('swap');
+          setTimeout(() => { loader.classList.add('done'); document.body.classList.add('ready'); }, 450);
+          setTimeout(() => loader.remove(), 1200);
+          return;
+        }
+        requestAnimationFrame(tick);
+      })();
+      window.sxreLoaded = () => setTimeout(() => { ready = true; }, Math.max(0, 1600 - (performance.now() - t0)));
+    })();
+  </script>
+
   <canvas id="scene" aria-label="3D scéna: lahev Spritu, prázdná sklenice a sklenice s fialovou tekutinou"></canvas>
 
   <header class="tag-wrap">
@@ -159,6 +312,16 @@
     </ol>
     <p class="hint" id="hint" aria-live="polite">Načítám scénu…</p>
   </div>
+
+  <section class="drop" id="drop" hidden aria-live="polite">
+    <div class="drop-stage">
+      <p class="fly f1 drop-kicker">Namícháno.</p>
+      <h2 class="fly f2"><span class="drop-tag">SXRE</span></h2>
+      <p class="fly f3 drop-title" id="dropTitle"></p>
+      <p class="fly f4 drop-line" id="dropLine"></p>
+    </div>
+    <p class="drop-skip">Klikni a jdeme na video</p>
+  </section>
 
   <div class="wipe" aria-hidden="true">
     <div class="fill"></div>
@@ -182,6 +345,12 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+/* ================== Release info shown after mixing – edit here ================== */
+const RELEASE = {
+  title: 'Název tracku',
+  line: 'Nový klip. Premiéra právě teď.'
+};
 
 /* ================== HUD + game logic (works with or without 3D) ================== */
 const hintEl = document.getElementById('hint');
@@ -210,6 +379,23 @@ function setStep(n) {
   step = n;
   stepBtns.forEach((b, i) => b.dataset.state = i < n ? 'done' : i === n ? 'active' : 'locked');
 }
+// Big text flies in from the back, then the video page opens (auto, or on click / Enter)
+function playDrop() {
+  const drop = document.getElementById('drop');
+  document.getElementById('dropTitle').textContent = RELEASE.title;
+  document.getElementById('dropLine').textContent = RELEASE.line;
+  drop.hidden = false;
+  document.body.classList.add('dropping');
+  requestAnimationFrame(() => requestAnimationFrame(() => drop.classList.add('on')));
+  if (!reduce) setTimeout(() => drop.classList.add('impact'), 1180);   // SXRE lands
+  return new Promise(resolve => {
+    let done = false;
+    const go = () => { if (!done) { done = true; removeEventListener('keydown', onKey); resolve(); } };
+    const onKey = e => { if (e.key === 'Enter' || e.key === ' ') go(); };
+    setTimeout(go, reduce ? 3000 : 4800);
+    setTimeout(() => { drop.addEventListener('click', go); addEventListener('keydown', onKey); }, 700);
+  });
+}
 function goToVideo() {
   sessionStorage.setItem('sxre-mixed', '1');
   document.querySelector('.wipe').classList.add('go');
@@ -234,6 +420,7 @@ async function actLean() {
   if (api) await api.pourLean();
   setStep(2); hint(HINTS.done);
   if (api) await api.finale();
+  await playDrop();
   goToVideo();
 }
 function actTarget() { if (!busy && step === 0) hint(HINTS.emptyGlass, true); }
@@ -248,6 +435,7 @@ try {
 } catch (e) {
   document.body.classList.add('no-gl');
   hint(HINTS.start);
+  window.sxreLoaded && window.sxreLoaded();
 }
 
 if (renderer) {
@@ -255,6 +443,8 @@ if (renderer) {
   await document.fonts.load('800 100px "Bricolage Grotesque"').catch(() => {});
   api = buildScene(renderer);
   hint(HINTS.start);
+  // let the scene draw a couple of frames (shader compile) before the loader lifts
+  requestAnimationFrame(() => requestAnimationFrame(() => window.sxreLoaded && window.sxreLoaded()));
 }
 
 function buildScene(renderer) {
@@ -947,8 +1137,8 @@ function buildScene(renderer) {
       target.fizzBase = 1.2; shot = 'finale';
       await tween(1.7 * SPEED, k => {
         const e = ease(k);
-        glow.intensity = 7 * e; target.liquid.material.emissiveIntensity = .16 + .5 * e;
-        bloom.strength = .55 + .5 * e;
+        glow.intensity = 2.2 * e; target.liquid.material.emissiveIntensity = .16 + .3 * e;
+        bloom.strength = .55 + .2 * e;
       });
     }
   };
