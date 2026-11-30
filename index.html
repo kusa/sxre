@@ -386,7 +386,13 @@
       // Warm the browser cache with the clip while people mix, so video.html starts instantly.
       // Starts only after the 3D scene is up so it never competes with it. Nothing is played here.
       function preloadVideo() {
-        const url = 'sxrev2.mp4';   // keep in sync with the src in video.html
+        const url = (() => {
+          // phones / tablets / slow connections get the 720p cut (7.9 MB), desktops the 1080p one (14.6 MB)
+          const c = navigator.connection;
+          const touch = matchMedia('(pointer: coarse)').matches;
+          const slow = c && (c.saveData || /(^|-)(2g|3g)$/.test(c.effectiveType || ''));
+          return touch || slow || Math.max(screen.width, screen.height) < 1100 ? 'sxs-720.mp4' : 'sxs-1080.mp4';
+        })();   // same rule as video.html
         const save = navigator.connection && navigator.connection.saveData;
         if (save || window.__sxsPreloaded) return;
         window.__sxsPreloaded = true;

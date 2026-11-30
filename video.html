@@ -180,7 +180,7 @@
 </head>
 <body>
   <!-- no autoplay attribute: playback starts from script once the fog clears -->
-  <video id="clip" src="sxrev2.mp4" playsinline preload="auto"></video>
+  <video id="clip" playsinline preload="auto"></video>
   <div class="fog" aria-hidden="true"></div>
   <div class="crack" id="crack" aria-hidden="true"></div>
 
@@ -226,6 +226,13 @@
 
 <script>
   const v = document.getElementById('clip');
+  v.src = (() => {
+    // phones / tablets / slow connections get the 720p cut (7.9 MB), desktops the 1080p one (14.6 MB)
+    const c = navigator.connection;
+    const touch = matchMedia('(pointer: coarse)').matches;
+    const slow = c && (c.saveData || /(^|-)(2g|3g)$/.test(c.effectiveType || ''));
+    return touch || slow || Math.max(screen.width, screen.height) < 1100 ? 'sxs-720.mp4' : 'sxs-1080.mp4';
+  })();   // same rule as the preload on index.html
   const body = document.body;
   const ICON = {
     pause: '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>',
