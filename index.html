@@ -7,6 +7,26 @@
 <meta name="description" content="SXS – underground rap. Mix it up and watch the video.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2730%27 fill=%27%23111%27/%3E%3Ccircle cx=%2732%27 cy=%2736%27 r=%2716%27 fill=%27%237b1fe0%27/%3E%3C/svg%3E">
 <meta name="theme-color" content="#060508">
+<!-- ============ Google Tag Manager (GTM-KN3QLXXZ) with Consent Mode v2 ============
+     GA4 itself is configured inside the GTM container. Consent defaults must run before GTM loads. -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  (() => {
+    const choice = localStorage.getItem('sxs-consent');          // 'granted' | 'denied' | null (not asked yet)
+    gtag('consent', 'default', {
+      analytics_storage: choice === 'granted' ? 'granted' : 'denied',
+      ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied',
+      wait_for_update: 500
+    });
+    dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+    const s = document.createElement('script');
+    s.async = true; s.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-KN3QLXXZ';
+    document.head.appendChild(s);
+  })();
+  // custom events for GTM "Custom Event" triggers (mix_*, video_*, language_switch, sound_toggle, consent_choice)
+  window.sxsTrack = (name, params) => { try { dataLayer.push(Object.assign({ event: name }, params || {})); } catch (e) {} };
+</script>
 <!-- import map must come before any module preload -->
 <script type="importmap">
 { "imports": {
@@ -56,6 +76,7 @@
         done: 'Namícháno. Pouštím video…',
         fallback: 'Tvůj prohlížeč neumí WebGL, takže míchání proběhne bez 3D. Použij tlačítka dole.',
         sceneAria: '3D scéna: lahev Spritu, prázdná sklenice a lahvička s fialovou tekutinou na stole',
+        consentText: 'Měříme návštěvnost přes Google Analytics. Můžeme k tomu použít cookies?', consentYes: 'Jasně', consentNo: 'Ne, díky',
         langLabel: 'Jazyk'
       },
       en: {
@@ -79,6 +100,7 @@
         done: 'Mixed. Rolling the video…',
         fallback: 'Your browser can’t run WebGL, so you’ll mix without 3D. Use the buttons below.',
         sceneAria: '3D scene: a Sprite bottle, an empty glass and a small bottle of purple liquid on a table',
+        consentText: 'We count visits with Google Analytics. OK to use cookies for that?', consentYes: 'Sure', consentNo: 'No thanks',
         langLabel: 'Language'
       }
     };
@@ -278,9 +300,28 @@
     .step { font-size: 18px; padding: 12px 22px 12px 12px; }
     .hint { font-size: 21px; }
   }
+  /* ---------- analytics consent ---------- */
+  .consent {
+    position: fixed; z-index: 40; left: max(12px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom));
+    width: min(340px, calc(100vw - 24px)); padding: 14px 16px; border-radius: 14px;
+    background: rgba(12, 11, 14, .92); border: 1px solid rgba(200, 205, 212, .2);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    color: #c9cdd3; font: 400 13.5px/1.45 'Bricolage Grotesque', system-ui, sans-serif;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, .6);
+  }
+  .consent[hidden] { display: none; }
+  .consent p { margin: 0 0 10px; }
+  .consent .row { display: flex; gap: 8px; }
+  .consent button { flex: 1; padding: 9px 12px; border-radius: 999px; cursor: pointer; font: 700 13px/1 'Bricolage Grotesque', sans-serif; }
+  .consent .yes { color: #0a0a0c; background: linear-gradient(180deg, #f2f4f7, #a8aeb6); border: 0; }
+  .consent .no { color: #c9cdd3; background: none; border: 1px solid rgba(200, 205, 212, .35); }
+  .consent button:focus-visible { outline: 2px solid #eceef2; outline-offset: 2px; }
+  /* phones: sit at the top so the pour buttons / video controls stay free */
+  @media (max-width: 640px) { .consent { bottom: auto; top: max(56px, calc(env(safe-area-inset-top) + 50px)); } }
 </style>
 </head>
 <body>
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KN3QLXXZ" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="loader" id="loader" role="status" aria-live="polite">
     <svg class="cup" viewBox="0 0 120 150" aria-hidden="true">
       <defs>
@@ -314,7 +355,7 @@
   </div>
   <script>
     // Loader runs before three.js arrives; the scene calls window.sxsLoaded() once it has drawn.
-    document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => SXS.set(b.dataset.lang)));
+    document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => { SXS.set(b.dataset.lang); sxsTrack('language_switch', { language: b.dataset.lang }); }));
     SXS.apply();
     (() => {
       const order = SXS.t('loaderLines').map((_, i) => i).sort(() => Math.random() - .5);
@@ -561,7 +602,7 @@ function drawSnd() {
   sndBtn.setAttribute('aria-pressed', String(SFX.on));
   sndBtn.setAttribute('aria-label', SXS.lang === 'cs' ? (SFX.on ? 'Vypnout zvuk' : 'Zapnout zvuk') : (SFX.on ? 'Sound off' : 'Sound on'));
 }
-sndBtn.addEventListener('click', () => { SFX.setOn(!SFX.on); drawSnd(); });
+sndBtn.addEventListener('click', () => { SFX.setOn(!SFX.on); drawSnd(); sxsTrack('sound_toggle', { sound: SFX.on ? 'on' : 'off' }); });
 SXS.listeners.push(drawSnd); drawSnd();
 
 /* ================== Screen crack + fog ================== */
@@ -629,18 +670,18 @@ async function actSprite() {
   if (busy) return;
   if (step === 1) return hint(HINTS.spriteDone, true);
   if (step !== 0) return;
-  busy = true; hint(HINTS.spritePouring);
+  busy = true; hint(HINTS.spritePouring); sxsTrack('mix_start');
   if (api) await api.pourSprite();
   setStep(1); hint(HINTS.next); busy = false;
   if (api) api.layout();
 }
 async function actLean() {
   if (busy) return;
-  if (step === 0) { hint(HINTS.wrongOrder, true); SFX.bonk(); if (api) { busy = true; await api.shake('lean'); busy = false; } return; }
+  if (step === 0) { hint(HINTS.wrongOrder, true); SFX.bonk(); sxsTrack('mix_wrong_order'); if (api) { busy = true; await api.shake('lean'); busy = false; } return; }
   if (step !== 1) return;
   busy = true; hint(HINTS.leanPouring);
   if (api) await api.pourLean();
-  setStep(2); hint(HINTS.done);
+  setStep(2); hint(HINTS.done); sxsTrack('mix_complete');
   // shards fly at the viewer, one cracks the screen, then the room fogs over
   const hit = api ? await api.finale() : null;
   // keep the impact in the middle band of the screen, wherever the shard came in
@@ -1740,5 +1781,26 @@ function buildScene(renderer) {
   return api;
 }
 </script>
+  <aside class="consent" id="consent" hidden aria-live="polite">
+    <p data-i18n="consentText"></p>
+    <div class="row">
+      <button class="yes" type="button" data-consent="granted" data-i18n="consentYes"></button>
+      <button class="no" type="button" data-consent="denied" data-i18n="consentNo"></button>
+    </div>
+  </aside>
+  <script>
+    (() => {
+      const box = document.getElementById('consent');
+      if (localStorage.getItem('sxs-consent')) return;
+      box.hidden = false;
+      box.querySelectorAll('[data-consent]').forEach(b => b.addEventListener('click', () => {
+        const v = b.dataset.consent;
+        localStorage.setItem('sxs-consent', v);
+        gtag('consent', 'update', { analytics_storage: v });
+        sxsTrack('consent_choice', { choice: v });
+        box.hidden = true;
+      }));
+    })();
+  </script>
 </body>
 </html>
